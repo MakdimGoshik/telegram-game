@@ -2,11 +2,33 @@
 <html>
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=divice-width, initial-scale=1.0">
+    <!-- Подключаем скрипт Telegram Mini Apps -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <title>Мое приложение</title>
+    <style>
+        /* Сюда потом добавите красивый дизайн (CSS) */
+        body { font-family: sans-serif; text-align: center; padding: 20px; background-color: #f0f0f0;}
+        .btn { padding: 10px 20px; background: #2481cc; color: white; border: none; border-radius: 5px; font-size: 16px;}
+    </style>
 </head>
 <body>
     <h1>Привет! Это мое мини-приложение.Идет создание игровых режимов... </h1>
-    <p>Сюда можно добавить кнопки, игры или магазин.</p>
+    <p>Сюда можно добавить кнопки, игры Upgrader.</p>
+        
+    <!-- Кнопка, которая будет вызывать логику -->
+    <button class="btn" onclick="startUpgrade()">Апгрейд!</button>
+
+    <script>
+        // Инициализация Telegram WebApp
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // Развернуть на весь экран
+
+        // Функция, которая будет отправлять запрос вашему боту на Python
+        function startUpgrade() {
+            // Здесь будет код отправки данных на ваш сервер (FastAPI)
+            alert("Кнопка нажата! Скоро тут будет логика.");
+        }
+    </script>
 </body>
-</html> 
+</html>
