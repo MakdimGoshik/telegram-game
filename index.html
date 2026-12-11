@@ -1,103 +1,106 @@
-import asyncio
-import random
-import os
-import uvicorn
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <title>Top Winer</title>
+    <style>
+        :root {
+            --bg-color: #17212b;
+            --card-bg: #232e3c;
+            --text-color: #ffffff;
+            --gold: #ffd700;
+        }
+        body {
+            margin: 0; padding: 20px; background-color: var(--bg-color); color: var(--text-color);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            min-height: 100vh; box-sizing: border-box;
+        }
+        .balance-container {
+            position: absolute; top: 20px; right: 20px; background: var(--card-bg);
+            padding: 10px 20px; border-radius: 20px; font-weight: bold; font-size: 18px;
+        }
+        .upgrade-box {
+            background: var(--card-bg); padding: 40px; border-radius: 30px;
+            margin-bottom: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.4); transition: transform 0.1s;
+        }
+        .upgrade-box.shake { animation: shake 0.4s; border: 2px solid #ff4444; }
+        .upgrade-box.success { border: 2px solid #4caf50; box-shadow: 0 0 30px rgba(76, 175, 80, 0.4); }
+        .item { font-size: 80px; text-align: center; user-select: none; }
+        .btn {
+            background: linear-gradient(135deg, #2481cc, #1e6bb8); color: white; border: none;
+            padding: 15px 40px; border-radius: 15px; font-size: 18px; font-weight: bold;
+            cursor: pointer; box-shadow: 0 5px 15px rgba(36, 129, 204, 0.4); width: 100%; max-width: 300px;
+        }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .toast {
+            position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%) translateY(100px);
+            background: var(--card-bg); color: white; padding: 15px 25px; border-radius: 15px;
+            opacity: 0; transition: all 0.3s ease; text-align: center; width: 80%; max-width: 300px;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        @keyframes shake {
+            0% { transform: translateX(0); } 25% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); } 75% { transform: translateX(-10px); }
+            100% { transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="balance-container" id="balance-display">0 <span style="color: var(--gold);">⭐</span></div>
+    <div class="upgrade-box" id="item-box"><div class="item">🎁</div></div>
+    <button class="btn" id="upgrade-btn" onclick="startUpgrade()">Апгрейд (10 ⭐)</button>
+    <div class="toast" id="toast"></div>
 
-from aiogram import Bot, Dispatcher
-from aiogram.filters import CommandStart, Command
-from aiogram.types import Message, LabeledPrice, PreCheckoutQuery
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.setHeaderColor('#17212b'); 
+        const userId = tg.initDataUnsafe?.user?.id || 5769567291; 
+        const RENDER_URL = 'https://bot-server-1n3y.onrender.com/api/upgrade';
 
-# ВАЖНО: Вставьте сюда ваш токен от BotFather!
-BOT_TOKEN = "8765870958:AAG8CmK9K0qt_acTtIO1_tM9Ett51OWbFTY"
+        const btn = document.getElementById('upgrade-btn');
+        const box = document.getElementById('item-box');
+        const toast = document.getElementById('toast');
+        const balanceDisplay = document.getElementById('balance-display');
 
-bot = Bot(token=BOT_TOKEN)
-dp = Dispatcher()
-user_balances = {}
+        function showToast(message) {
+            toast.innerText = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
 
-# --- ИНИЦИАЛИЗАЦИЯ ВЕБ-СЕРВЕРА ---
-app = FastAPI()
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"], 
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-class UpgradeRequest(BaseModel):
-    user_id: int
-
-# --- API ЭНДПОИНТ ДЛЯ АПГРЕЙДА ---
-@app.post("/api/upgrade")
-async def api_upgrade(req: UpgradeRequest):
-    user_id = req.user_id
-    cost = 10
-    
-    balance = user_balances.get(user_id, 0)
-    if balance < cost:
-        return {"success": False, "message": "Недостаточно звезд!", "balance": balance}
-    
-    
-# Списываем 10 звезд за попытку
-user_balances[user_id] -= cost
-
-if random.random() < 0.5:
-    # Если успех - начисляем 30 звезд
-    user_balances[user_id] += 30
-    new_balance = user_balances[user_id]
-    return {"success": True, "message": "🎉 УСПЕХ! Вы выиграли 30 ⭐", "balance": new_balance}
-else:
-    # Если неудача - звезды просто остаются списанными
-    new_balance = user_balances[user_id]
-    return {"success": False, "message": "💥 НЕУДАЧА! Вы потеряли 10 ⭐", "balance": new_balance}
-# --- КОМАНДЫ БОТА ---
-@dp.message(CommandStart())
-async def cmd_start(message: Message):
-    await message.answer(f"Привет, {message.from_user.first_name}!\nТвой баланс: {user_balances.get(message.from_user.id, 0)} ⭐")
-
-@dp.message(Command("balance"))
-async def cmd_balance(message: Message):
-    await message.answer(f"Ваш баланс: {user_balances.get(message.from_user.id, 0)} ⭐")
-
-@dp.message(Command("addstars"))
-async def cmd_addstars(message: Message):
-    user_id = message.from_user.id
-    user_balances[user_id] = user_balances.get(user_id, 0) + 100
-    await message.answer(f"🎁 Начислено 100 звезд!\nТвой баланс: {user_balances[user_id]} ⭐")
-
-@dp.message(Command("topup"))
-async def cmd_topup(message: Message):
-    await bot.send_invoice(
-        chat_id=message.chat.id, title="Пополнение", description="Покупка 50 звезд",
-        payload="topup_50", provider_token="", currency="XTR",
-        prices=[LabeledPrice(label="Звезды", amount=50)]
-    )
-
-@dp.pre_checkout_query()
-async def process_pre_checkout(query: PreCheckoutQuery):
-    await query.answer(ok=True)
-
-@dp.message(lambda message: message.successful_payment is not None)
-async def payment_received(message: Message):
-    amount = message.successful_payment.total_amount
-    user_id = message.from_user.id
-    user_balances[user_id] = user_balances.get(user_id, 0) + amount
-    await message.answer(f"✅ Вы пополнили баланс на {amount} звезд!\nБаланс: {user_balances[user_id]} ⭐")
-
-# --- ЗАПУСК ---
-async def main():
-    print("Запускаю бота и веб-сервер...")
-    await bot.delete_webhook(drop_pending_updates=True)
-    
-    config = uvicorn.Config(app, host="0.0.0.0", port=int(os.environ.get("PORT", 8000)), log_level="info")
-    server = uvicorn.Server(config)
-    
-    await asyncio.gather(
-        dp.start_polling(bot),
-        server.serve()
-    )
-
-if __name__ == "__main__":
-    asyncio.run(main())
+        async function startUpgrade() {
+            btn.disabled = true;
+            btn.innerText = "Крутим...";
+            try {
+                const response = await fetch(RENDER_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: userId })
+                });
+                const data = await response.json();
+                balanceDisplay.innerHTML = `${data.balance} <span style="color: var(--gold);">⭐</span>`;
+                if (data.success) {
+                    box.classList.add('success');
+                    box.querySelector('.item').innerText = "💎";
+                    showToast(data.message);
+                    setTimeout(() => { box.classList.remove('success'); box.querySelector('.item').innerText = "🎁"; }, 2000);
+                } else {
+                    box.classList.add('shake');
+                    box.querySelector('.item').innerText = "💥";
+                    showToast(data.message);
+                    setTimeout(() => { box.classList.remove('shake'); box.querySelector('.item').innerText = "🎁"; }, 1000);
+                }
+            } catch (error) {
+                showToast("Ошибка сервера. Подождите 30 секунд.");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Апгрейд (10 ⭐)";
+            }
+        }
+    </script>
+</body>
+</html>
