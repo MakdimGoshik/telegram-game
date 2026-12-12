@@ -11,11 +11,11 @@
             --card-bg: #232e3c;
             --text-color: #ffffff;
             --gold: #ffd700;
-            --success-color: #00c851; /* Зеленый */
-            --fail-color: #ff4444;    /* Красный */
+            --success-color: #00c851;
+            --fail-color: #ff4444;
         }
         body {
-            margin: 0; padding: 20px; background-color: var(--bg-color); color: var(--text-color);
+            margin: 0; padding: 15px; background-color: var(--bg-color); color: var(--text-color);
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             min-height: 100vh; box-sizing: border-box; overflow: hidden;
@@ -26,104 +26,53 @@
             box-shadow: 0 4px 10px rgba(0,0,0,0.3);
         }
         
-        /* --- СТИЛИ ДЛЯ КОЛЕСА --- */
         .wheel-wrapper {
-            position: relative;
-            width: 280px;
-            height: 280px;
-            margin-bottom: 40px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            position: relative; width: 240px; height: 240px;
+            margin-bottom: 15px; display: flex; justify-content: center; align-items: center;
         }
-
-        /* Само колесо с зонами (50% зеленый, 50% красный) */
         .wheel-background {
-            width: 260px;
-            height: 260px;
-            border-radius: 50%;
-            /* Круговой градиент: от 0 до 180 градусов зеленый, от 180 до 360 красный */
-            background: conic-gradient(
-                var(--success-color) 0deg 180deg, 
-                var(--fail-color) 180deg 360deg
-            );
-            box-shadow: 0 0 20px rgba(0,0,0,0.5);
-            position: absolute;
+            width: 220px; height: 220px; border-radius: 50%;
+            background: conic-gradient(var(--success-color) 0deg 180deg, var(--fail-color) 180deg 360deg);
+            box-shadow: 0 0 20px rgba(0,0,0,0.5); position: absolute; transition: background 0.3s;
         }
-
-        /* Внутренний темный круг, чтобы сделать "пончик" */
         .wheel-inner {
-            width: 210px;
-            height: 210px;
-            background-color: var(--bg-color);
-            border-radius: 50%;
-            position: absolute;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
+            width: 180px; height: 180px; background-color: var(--bg-color); border-radius: 50%;
+            position: absolute; display: flex; flex-direction: column; justify-content: center; align-items: center;
             box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
         }
-
-        /* Текст внутри колеса */
-        .percent-text {
-            font-size: 42px;
-            font-weight: 900;
-            color: white;
-            line-height: 1;
-        }
-        .status-text {
-            font-size: 14px;
-            color: #8b9eb0;
-            font-weight: bold;
-            margin-top: 5px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        /* Стрелка (указатель) */
-        .arrow-container {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            top: 0;
-            left: 0;
-            pointer-events: none;
-            /* transition задается в JS для плавной остановки */
-        }
+        .percent-text { font-size: 36px; font-weight: 900; color: white; line-height: 1; }
+        .status-text { font-size: 12px; color: #8b9eb0; font-weight: bold; margin-top: 5px; text-transform: uppercase; }
+        .arrow-container { position: absolute; width: 100%; height: 100%; top: 0; left: 0; pointer-events: none; }
         .arrow {
-            position: absolute;
-            top: -15px; /* Выносим стрелку чуть выше колеса */
-            left: 50%;
-            transform: translateX(-50%);
-            width: 0;
-            height: 0;
-            border-left: 15px solid transparent;
-            border-right: 15px solid transparent;
-            border-top: 25px solid white; /* Стрелка смотрит вниз на колесо */
-            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.5));
-            z-index: 10;
+            position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+            width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent;
+            border-top: 20px solid white; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.5)); z-index: 10;
         }
 
-        /* Кнопка */
+        .controls { width: 100%; max-width: 320px; background: var(--card-bg); padding: 15px; border-radius: 15px; margin-bottom: 15px; box-sizing: border-box; }
+        .input-group { display: flex; align-items: center; background: var(--bg-color); border-radius: 10px; padding: 5px 15px; margin-bottom: 10px; }
+        .input-group input { flex: 1; background: transparent; border: none; color: white; font-size: 18px; font-weight: bold; outline: none; padding: 10px 0; }
+        
+        .quick-bets { display: flex; gap: 8px; margin-bottom: 15px; }
+        .quick-bets button { flex: 1; background: var(--bg-color); color: #8b9eb0; border: none; padding: 8px 0; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .quick-bets button:active { background: #3a4a5d; color: white; }
+
+        .slider-info { display: flex; justify-content: space-between; margin-bottom: 5px; font-weight: bold; font-size: 14px; }
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; margin-bottom: 10px; }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 20px; width: 20px; border-radius: 50%; background: #fff; cursor: pointer; margin-top: -6px; box-shadow: 0 0 10px rgba(0,0,0,0.5); }
+        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 8px; cursor: pointer; background: var(--bg-color); border-radius: 5px; }
+
+        .payout-info { text-align: center; font-size: 16px; font-weight: bold; color: var(--gold); margin-top: 10px; }
+
         .btn {
-            background: linear-gradient(135deg, #2481cc, #1e6bb8);
-            color: white;
-            border: none;
-            padding: 18px 40px;
-            border-radius: 15px;
-            font-size: 18px;
-            font-weight: bold;
-            cursor: pointer;
-            box-shadow: 0 5px 15px rgba(36, 129, 204, 0.4);
-            transition: transform 0.1s, opacity 0.2s;
-            width: 100%;
-            max-width: 300px;
+            background: linear-gradient(135deg, #2481cc, #1e6bb8); color: white; border: none;
+            padding: 15px 40px; border-radius: 15px; font-size: 18px; font-weight: bold;
+            cursor: pointer; box-shadow: 0 5px 15px rgba(36, 129, 204, 0.4); width: 100%; max-width: 320px;
         }
         .btn:disabled { opacity: 0.6; cursor: not-allowed; }
         
         .toast {
-            position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%) translateY(100px);
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px);
             background: var(--card-bg); color: white; padding: 15px 25px; border-radius: 15px;
             opacity: 0; transition: all 0.3s ease; text-align: center; width: 80%; max-width: 300px;
             font-weight: bold; box-shadow: 0 5px 20px rgba(0,0,0,0.5); z-index: 1000;
@@ -137,14 +86,32 @@
     <div class="balance-container" id="balance-display">0 <span style="color: var(--gold);">⭐</span></div>
 
     <div class="wheel-wrapper">
-        <div class="wheel-background"></div>
+        <div class="wheel-background" id="wheel-bg"></div>
         <div class="wheel-inner">
             <div class="percent-text" id="percent-text">50%</div>
             <div class="status-text" id="status-text">ШАНС</div>
         </div>
-        <div class="arrow-container" id="arrow-container">
-            <div class="arrow"></div>
+        <div class="arrow-container" id="arrow-container"><div class="arrow"></div></div>
+    </div>
+
+    <div class="controls">
+        <div class="input-group">
+            <input type="number" id="bet-input" value="10" min="1" max="5000">
+            <span style="color: var(--gold); font-size: 20px;">⭐</span>
         </div>
+        <div class="quick-bets">
+            <button onclick="setBet(10)">10</button>
+            <button onclick="setBet(100)">100</button>
+            <button onclick="setBet(1000)">1000</button>
+            <button onclick="setBet('max')">MAX</button>
+        </div>
+
+        <div class="slider-info">
+            <span>Шанс: <span id="chance-label">50</span>%</span>
+        </div>
+        <input type="range" id="chance-slider" min="1" max="70" value="50">
+        
+        <div class="payout-info" id="payout-label">Выигрыш: 18 ⭐</div>
     </div>
 
     <button class="btn" id="upgrade-btn" onclick="startUpgrade()">Апгрейд (10 ⭐)</button>
@@ -152,8 +119,7 @@
 
     <script>
         const tg = window.Telegram.WebApp;
-        tg.expand();
-        tg.setHeaderColor('#17212b'); 
+        tg.expand(); tg.setHeaderColor('#17212b'); 
 
         const userId = tg.initDataUnsafe?.user?.id || 5769567291; 
         const RENDER_URL = 'https://bot-server-1n3y.onrender.com/api/upgrade';
@@ -161,13 +127,53 @@
         const btn = document.getElementById('upgrade-btn');
         const toast = document.getElementById('toast');
         const balanceDisplay = document.getElementById('balance-display');
-        
         const arrowContainer = document.getElementById('arrow-container');
         const percentText = document.getElementById('percent-text');
         const statusText = document.getElementById('status-text');
+        const wheelBg = document.getElementById('wheel-bg');
+        
+        const betInput = document.getElementById('bet-input');
+        const slider = document.getElementById('chance-slider');
+        const chanceLabel = document.getElementById('chance-label');
+        const payoutLabel = document.getElementById('payout-label');
 
-        // Текущий угол поворота стрелки
         let currentRotation = 0;
+        let currentBalance = 0;
+
+        function updateUI() {
+            let bet = parseInt(betInput.value) || 1;
+            if (bet < 1) bet = 1;
+            if (bet > 5000) bet = 5000;
+            betInput.value = bet;
+
+            const chance = parseInt(slider.value);
+            
+            const winDegrees = (chance / 100) * 360;
+            wheelBg.style.background = `conic-gradient(var(--success-color) 0deg ${winDegrees}deg, var(--fail-color) ${winDegrees}deg 360deg)`;
+            
+            percentText.innerText = chance + '%';
+            chanceLabel.innerText = chance;
+            
+            let payout = Math.floor((bet * (100 / chance)) * 0.9);
+            if (payout <= bet) payout = bet + 1;
+            payoutLabel.innerText = `Выигрыш: ${payout} ⭐`;
+            
+            btn.innerText = `Апгрейд (${bet} ⭐)`;
+        }
+
+        function setBet(amount) {
+            if (amount === 'max') {
+                betInput.value = Math.min(currentBalance, 5000) || 1;
+            } else {
+                betInput.value = amount;
+            }
+            updateUI();
+        }
+
+        slider.addEventListener('input', updateUI);
+        betInput.addEventListener('input', updateUI);
+
+        updateUI();
 
         function showToast(message, isSuccess) {
             toast.innerText = message;
@@ -176,88 +182,78 @@
         }
 
         async function startUpgrade() {
+            const bet = parseInt(betInput.value);
+            const chance = parseInt(slider.value);
+
+            if (bet > currentBalance) {
+                showToast("Недостаточно звезд на балансе!", false);
+                return;
+            }
+
             btn.disabled = true;
             btn.innerText = "Крутим...";
             
-            // Сбрасываем текст
-            percentText.innerText = "...";
-            statusText.innerText = "УДАЧА";
-
-            // Убираем плавность для быстрого старта
             arrowContainer.style.transition = 'none';
-            
-            // Крутим на 3 полных оборота (1080 градусов) + текущий угол
-            currentRotation += 1080;
+            currentRotation += 1080; 
             arrowContainer.style.transform = `rotate(${currentRotation}deg)`;
 
             try {
-                // Запрос к серверу
                 const response = await fetch(RENDER_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user_id: userId })
+                    body: JSON.stringify({ user_id: userId, chance: chance, bet: bet }) 
                 });
                 
                 const data = await response.json();
                 
-                // Обновляем баланс
+                currentBalance = data.balance;
                 balanceDisplay.innerHTML = `${data.balance} <span style="color: var(--gold);">⭐</span>`;
+                betInput.max = Math.min(currentBalance, 5000);
 
-                // Рассчитываем, куда должна упасть стрелка
                 let targetAngle;
+                const winDegrees = (chance / 100) * 360;
+
                 if (data.success) {
-                    // Если успех, стрелка должна упасть в ЗЕЛЕНУЮ зону (от 0 до 180 градусов)
-                    // Берем случайный угол в этом диапазоне (например, от 20 до 160, чтобы не попасть ровно на границу)
-                    targetAngle = Math.floor(Math.random() * 140) + 20; 
+                    targetAngle = Math.floor(Math.random() * (winDegrees - 40)) + 20; 
                 } else {
-                    // Если неудача, стрелка падает в КРАСНУЮ зону (от 180 до 360 градусов)
-                    targetAngle = Math.floor(Math.random() * 140) + 200;
+                    const failDegrees = 360 - winDegrees;
+                    targetAngle = Math.floor(Math.random() * (failDegrees - 40)) + winDegrees + 20;
                 }
 
-                // Добавляем 4 полных оборота для красивого кручения
                 currentRotation += (4 * 360) + targetAngle;
-                
-                // Включаем плавную анимацию на 3 секунды
                 arrowContainer.style.transition = 'transform 3s cubic-bezier(0.17, 0.67, 0.12, 0.99)';
                 arrowContainer.style.transform = `rotate(${currentRotation}deg)`;
 
-                // Ждем 3 секунды, пока крутится стрелка
                 setTimeout(() => {
                     if (data.success) {
                         percentText.innerText = "УСПЕХ";
                         percentText.style.color = "var(--success-color)";
-                        statusText.innerText = "+30 ⭐";
+                        statusText.innerText = `+${data.payout} ⭐`;
                         showToast(data.message, true);
                     } else {
                         percentText.innerText = "НЕУДАЧА";
                         percentText.style.color = "var(--fail-color)";
-                        statusText.innerText = "-10 ⭐";
+                        statusText.innerText = `-${bet} ⭐`;
                         showToast(data.message, false);
                     }
                 }, 3000);
 
             } catch (error) {
                 showToast("Ошибка сервера. Подождите.", false);
-                percentText.innerText = "50%";
-                statusText.innerText = "ШАНС";
             } finally {
-                // Возвращаем кнопку в строй через 4 секунды
                 setTimeout(() => {
                     btn.disabled = false;
-                    btn.innerText = "Апгрейд (10 ⭐)";
+                    updateUI();
                     
-                    // Сбрасываем колесо в исходное состояние
                     setTimeout(() => {
                         percentText.style.color = "white";
-                        percentText.innerText = "50%";
                         statusText.innerText = "ШАНС";
+                        updateUI();
                         
-                        // Убираем анимацию, чтобы мгновенно сбросить стрелку на 0 без кручения назад
                         arrowContainer.style.transition = 'none';
                         currentRotation = 0;
                         arrowContainer.style.transform = `rotate(0deg)`;
                     }, 2000);
-                    
                 }, 4000);
             }
         }
