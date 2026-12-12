@@ -143,16 +143,20 @@
 
         // --- ЗАГРУЗКА БАЛАНСА ПРИ СТАРТЕ ---
         async function loadBalance() {
+            balanceDisplay.innerHTML = `... <span style="color: var(--gold);">⭐</span>`; 
+            
             try {
                 const response = await fetch(`${BASE_URL}/balance/${userId}`);
-                const data = await response.json();
+                if (!response.ok) throw new Error("Ошибка сервера");
                 
+                const data = await response.json();
                 currentBalance = data.balance;
                 balanceDisplay.innerHTML = `${data.balance} <span style="color: var(--gold);">⭐</span>`;
                 betInput.max = Math.min(currentBalance, 5000);
+                
             } catch (error) {
-                console.error("Ошибка при загрузке баланса:", error);
-                balanceDisplay.innerHTML = `Ошибка <span style="color: var(--gold);">⭐</span>`;
+                console.log("Сервер спит, ждем 3 секунды...", error);
+                setTimeout(loadBalance, 3000); 
             }
         }
         loadBalance();
