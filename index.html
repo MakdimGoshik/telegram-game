@@ -83,7 +83,7 @@
     </style>
 </head>
 <body>
-    <div class="balance-container" id="balance-display">0 <span style="color: var(--gold);">⭐</span></div>
+    <div class="balance-container" id="balance-display">... <span style="color: var(--gold);">⭐</span></div>
 
     <div class="wheel-wrapper">
         <div class="wheel-background" id="wheel-bg"></div>
@@ -123,6 +123,7 @@
 
         const userId = tg.initDataUnsafe?.user?.id || 5769567291; 
         const RENDER_URL = 'https://bot-server-1n3y.onrender.com/api/upgrade';
+        const BASE_URL = RENDER_URL.replace('/upgrade', '');
 
         const btn = document.getElementById('upgrade-btn');
         const toast = document.getElementById('toast');
@@ -140,6 +141,23 @@
         let currentRotation = 0;
         let currentBalance = 0;
 
+        // --- ЗАГРУЗКА БАЛАНСА ПРИ СТАРТЕ ---
+        async function loadBalance() {
+            try {
+                const response = await fetch(`${BASE_URL}/balance/${userId}`);
+                const data = await response.json();
+                
+                currentBalance = data.balance;
+                balanceDisplay.innerHTML = `${data.balance} <span style="color: var(--gold);">⭐</span>`;
+                betInput.max = Math.min(currentBalance, 5000);
+            } catch (error) {
+                console.error("Ошибка при загрузке баланса:", error);
+                balanceDisplay.innerHTML = `Ошибка <span style="color: var(--gold);">⭐</span>`;
+            }
+        }
+        loadBalance();
+
+        // --- ОБНОВЛЕНИЕ ИНТЕРФЕЙСА ---
         function updateUI() {
             let bet = parseInt(betInput.value) || 1;
             if (bet < 1) bet = 1;
