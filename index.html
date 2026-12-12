@@ -150,7 +150,6 @@
                 if (!response.ok) throw new Error("Ошибка");
                 
                 const data = await response.json();
-                // Если баланс undefined (сервер не ответил), ставим 0
                 currentBalance = data.balance !== undefined ? data.balance : 0;
                 
                 balanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
@@ -222,7 +221,7 @@
                 const response = await fetch(RENDER_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user_id: userId, chance: chance, bet: bet, item_id: "upgrade" }) 
+                    body: JSON.stringify({ user_id: userId, chance: chance, bet: bet, item_id: "upgrade", mode: "stars" }) 
                 });
                 
                 const data = await response.json();
@@ -250,13 +249,13 @@
                     if (data.success) {
                         percentText.innerText = "УСПЕХ";
                         percentText.style.color = "var(--success-color)";
-                        statusText.innerText = data.item_won || "ПРЕДМЕТ"; 
-                        showToast(data.message || "Вы выиграли!", true);
+                        statusText.innerText = `+${data.payout} ⭐`;
+                        showToast(data.message, true);
                     } else {
                         percentText.innerText = "НЕУДАЧА";
                         percentText.style.color = "var(--fail-color)";
                         statusText.innerText = `-${bet} ⭐`;
-                        showToast(data.message || "Неудача", false);
+                        showToast(data.message, false);
                     }
                 }, 3000);
 
