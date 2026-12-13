@@ -55,7 +55,7 @@
         }
         .wheel-background {
             width: 220px; height: 220px; border-radius: 50%;
-            background: conic-gradient(from -90deg, var(--success-color) 0deg 180deg, var(--fail-color) 180deg 360deg);
+            background: conic-gradient(var(--success-color) 0deg 180deg, var(--fail-color) 180deg 360deg);
             position: absolute; transition: background 0.3s;
             mask: radial-gradient(transparent 75px, black 76px); /* Делаем кольцо! */
             -webkit-mask: radial-gradient(transparent 75px, black 76px);
@@ -157,6 +157,7 @@
         const snowContainer = document.getElementById('snow-container');
         for (let i = 0; i < 30; i++) {
             const snowflake = document.createElement('div');
+            wheelBg.style.background = `conic-gradient(var(--success-color) 0deg ${winDegrees}deg, var(--fail-color) ${winDegrees}deg 360deg)`;
             snowflake.classList.add('snowflake');
             snowflake.innerText = '❄';
             snowflake.style.left = Math.random() * 100 + 'vw';
