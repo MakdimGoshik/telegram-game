@@ -214,7 +214,13 @@
 
             const chance = parseInt(slider.value);
             const winDegrees = (chance / 100) * 360;
-            wheelBg.style.background = `conic-gradient(from -90deg, var(--success-color) 0deg ${winDegrees}deg, var(--fail-color) ${winDegrees}deg 360deg)`;
+           if (chance === 70) {
+        wheelBg.style.background = `conic-gradient(from -90deg, var(--success-color) 0deg 252deg, var(--fail-color) 252deg 360deg)`;
+} else if (chance === 50) {
+        wheelBg.style.background = `conic-gradient(from -90deg, var(--success-color) 0deg 180deg, var(--fail-color) 180deg 360deg)`;
+} else {
+        wheelBg.style.background = `conic-gradient(from -90deg, var(--success-color) 0deg ${winDegrees}deg, var(--fail-color) ${winDegrees}deg 360deg)`;
+}
             
             percentText.innerText = chance + '%';
             chanceLabel.innerText = chance;
