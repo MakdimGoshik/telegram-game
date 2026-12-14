@@ -13,9 +13,8 @@
             --card-bg: #162235;
             --text-color: #e0e1dd;
             --gold: #fca311; 
-            --success-color: #10b981; /* Изумрудный */
-            --fail-color: #ef4444;    /* Рубиновый */
-            --snow-color: #ffffff;
+            --success-color: #10b981;
+            --fail-color: #ef4444;
         }
         body {
             margin: 0; padding: 15px; background-color: var(--bg-color); color: var(--text-color);
@@ -25,12 +24,13 @@
             position: relative;
         }
 
+        /* Снег */
         .snow {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
             pointer-events: none; z-index: 1;
         }
         .snowflake {
-            position: absolute; color: var(--snow-color); font-size: 1.5em;
+            position: absolute; color: white; font-size: 1.5em;
             animation: fall 5s linear infinite; opacity: 0.7;
         }
         @keyframes fall {
@@ -47,25 +47,24 @@
             z-index: 10;
         }
         
-        /* --- НОВОЕ КОЛЕСО (ЗАКРАШЕННЫЙ КРУГ) --- */
+        /* ТОНКОЕ КОЛЬЦО (как на фото) */
         .wheel-wrapper {
             position: relative; width: 240px; height: 240px;
             margin-bottom: 20px; display: flex; justify-content: center; align-items: center;
             filter: drop-shadow(0 0 20px rgba(252, 163, 17, 0.4));
         }
-        /* Само колесо через conic-gradient (закрашенный круг) */
         .wheel-background {
             width: 220px; height: 220px; border-radius: 50%;
-            /* Начальные 50/50, JS будет менять */
             background: conic-gradient(var(--success-color) 0deg 180deg, var(--fail-color) 180deg 360deg);
             position: absolute; transition: background 0.3s;
-            border: 4px solid rgba(255, 255, 255, 0.2); box-sizing: border-box;
+            /* Маска, которая делает кольцо тонким */
+            mask: radial-gradient(transparent 85px, black 86px);
+            -webkit-mask: radial-gradient(transparent 85px, black 86px);
         }
-        /* Темный центр, чтобы текст читался */
         .wheel-inner {
-            width: 150px; height: 150px; background-color: #121e31; border-radius: 50%;
+            width: 150px; height: 150px; background-color: transparent; border-radius: 50%;
             position: absolute; display: flex; flex-direction: column; justify-content: center; align-items: center;
-            box-shadow: inset 0 0 30px rgba(0,0,0,0.8); z-index: 2;
+            z-index: 2;
         }
         .percent-text { font-size: 36px; font-weight: 900; color: white; line-height: 1; text-shadow: 0 0 10px rgba(255,255,255,0.5); }
         .status-text { font-size: 12px; color: #8b9eb0; font-weight: bold; margin-top: 5px; text-transform: uppercase; text-align: center; padding: 0 10px;}
@@ -121,7 +120,6 @@
 
     <div class="content-wrapper">
         <div class="wheel-wrapper">
-            <!-- Колесо -->
             <div class="wheel-background" id="wheel-bg"></div>
             <div class="wheel-inner">
                 <div class="percent-text" id="percent-text">70%</div>
@@ -215,9 +213,9 @@
             betInput.value = bet;
 
             const chance = parseInt(slider.value);
-            
-            // Отрисовка колеса в зависимости от шанса (без наложений)
             const winDegrees = (chance / 100) * 360;
+            
+            // Рисуем кольцо с четкими границами
             wheelBg.style.background = `conic-gradient(var(--success-color) 0deg ${winDegrees}deg, var(--fail-color) ${winDegrees}deg 360deg)`;
             
             percentText.innerText = chance + '%';
