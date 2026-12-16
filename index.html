@@ -54,27 +54,24 @@
             100% { transform: translateY(100vh) rotate(360deg); }
         }
 
-        /* Главное меню */
+        /* Меню */
         #menu-screen {
             width: 100%;
             max-width: 400px;
             z-index: 2;
             padding-bottom: 30px;
         }
-
         .header-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
             margin-bottom: 20px;
         }
-
         .logo {
             font-size: 24px;
             font-weight: 900;
             color: var(--gold);
         }
-
         .balance-small {
             background: rgba(22, 34, 53, 0.8);
             padding: 8px 15px;
@@ -83,19 +80,16 @@
             font-weight: 900;
             font-size: 16px;
         }
-
         .section-title {
             font-size: 24px;
             font-weight: 900;
             margin-bottom: 15px;
         }
-
         .game-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 15px;
         }
-
         .game-card {
             background: linear-gradient(145deg, #1e2a3a, #162235);
             border-radius: 20px;
@@ -113,22 +107,18 @@
             position: relative;
             overflow: hidden;
         }
-
         .game-card:active {
             transform: scale(0.96);
         }
-
         .game-card .icon {
             font-size: 60px;
             margin-bottom: 10px;
         }
-
         .game-card .title {
             font-size: 18px;
             font-weight: 900;
             color: var(--text-color);
         }
-
         .game-card .players {
             position: absolute;
             top: 10px;
@@ -142,7 +132,6 @@
             align-items: center;
             gap: 5px;
         }
-
         .game-card .players::before {
             content: '';
             width: 8px;
@@ -152,8 +141,8 @@
             display: inline-block;
         }
 
-        /* Экран игры */
-        #game-screen {
+        /* Экраны игр */
+        #game-screen, #crash-screen {
             display: none;
             width: 100%;
             max-width: 320px;
@@ -162,7 +151,6 @@
             align-items: center;
             padding-bottom: 30px;
         }
-
         .back-btn {
             align-self: flex-start;
             background: var(--card-bg);
@@ -176,6 +164,7 @@
             font-family: 'Montserrat', sans-serif;
         }
 
+        /* Колесо апгрейда */
         .wheel-wrapper {
             position: relative;
             width: 240px;
@@ -186,7 +175,6 @@
             align-items: center;
             filter: drop-shadow(0 0 20px rgba(252, 163, 17, 0.4));
         }
-
         .wheel-background {
             width: 220px;
             height: 220px;
@@ -197,7 +185,6 @@
             mask: radial-gradient(transparent 85px, black 86px);
             -webkit-mask: radial-gradient(transparent 85px, black 86px);
         }
-
         .wheel-inner {
             width: 150px;
             height: 150px;
@@ -210,7 +197,6 @@
             align-items: center;
             z-index: 2;
         }
-
         .percent-text {
             font-size: 36px;
             font-weight: 900;
@@ -218,7 +204,6 @@
             line-height: 1;
             text-shadow: 0 0 10px rgba(255,255,255,0.5);
         }
-
         .status-text {
             font-size: 12px;
             color: #8b9eb0;
@@ -228,7 +213,6 @@
             text-align: center;
             padding: 0 10px;
         }
-
         .arrow-container {
             position: absolute;
             width: 100%;
@@ -238,7 +222,6 @@
             pointer-events: none;
             z-index: 5;
         }
-
         .arrow {
             position: absolute;
             top: -15px;
@@ -252,6 +235,7 @@
             filter: drop-shadow(0 4px 4px rgba(0,0,0,0.5));
         }
 
+        /* Контролы */
         .controls {
             width: 100%;
             background: var(--card-bg);
@@ -262,7 +246,6 @@
             border: 1px solid rgba(255,255,255,0.1);
             box-shadow: 0 10px 30px rgba(0,0,0,0.5);
         }
-
         .input-group {
             display: flex;
             align-items: center;
@@ -272,7 +255,6 @@
             margin-bottom: 15px;
             border: 1px solid rgba(255,255,255,0.1);
         }
-
         .input-group input {
             flex: 1;
             background: transparent;
@@ -284,13 +266,11 @@
             padding: 10px 0;
             font-family: 'Montserrat', sans-serif;
         }
-
         .quick-bets {
             display: flex;
             gap: 8px;
             margin-bottom: 15px;
         }
-
         .quick-bets button {
             flex: 1;
             background: var(--bg-color);
@@ -304,12 +284,10 @@
             font-family: 'Montserrat', sans-serif;
             font-size: 12px;
         }
-
         .quick-bets button:active {
             background: var(--gold);
             color: var(--bg-color);
         }
-
         .slider-info {
             display: flex;
             justify-content: space-between;
@@ -318,14 +296,12 @@
             font-size: 14px;
             color: #a9b4c2;
         }
-
         input[type=range] {
             -webkit-appearance: none;
             width: 100%;
             background: transparent;
             margin-bottom: 15px;
         }
-
         input[type=range]::-webkit-slider-thumb {
             -webkit-appearance: none;
             height: 24px;
@@ -336,7 +312,6 @@
             margin-top: -8px;
             box-shadow: 0 0 15px var(--gold);
         }
-
         input[type=range]::-webkit-slider-runnable-track {
             width: 100%;
             height: 8px;
@@ -344,7 +319,6 @@
             background: var(--bg-color);
             border-radius: 5px;
         }
-
         .payout-info {
             text-align: center;
             font-size: 18px;
@@ -368,11 +342,9 @@
             transition: transform 0.1s;
             font-family: 'Montserrat', sans-serif;
         }
-
         .btn:active {
             transform: scale(0.95);
         }
-
         .btn:disabled {
             opacity: 0.6;
             cursor: not-allowed;
@@ -397,20 +369,35 @@
             z-index: 1000;
             border: 1px solid var(--gold);
         }
-
         .toast.show {
             transform: translateX(-50%) translateY(0);
             opacity: 1;
         }
-
         .toast.success {
             border: 1px solid var(--success-color);
             box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
         }
-
         .toast.error {
             border: 1px solid var(--fail-color);
             box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Краш */
+        .crash-multiplier {
+            font-size: 60px;
+            font-weight: 900;
+            color: var(--gold);
+            margin: 20px 0;
+            text-shadow: 0 0 30px rgba(252,163,17,0.8);
+        }
+        .crash-multiplier.crashed {
+            color: var(--fail-color);
+            text-shadow: 0 0 30px rgba(239,68,68,0.8);
+        }
+        .crash-status {
+            font-size: 16px;
+            color: #8b9eb0;
+            margin-bottom: 15px;
         }
     </style>
 </head>
@@ -423,68 +410,79 @@
             <div class="logo">Top Winer</div>
             <div class="balance-small" id="menu-balance">... ⭐</div>
         </div>
-
         <div class="section-title">Игры</div>
-
         <div class="game-grid">
-            <!-- Апгрейд -->
             <div class="game-card" onclick="openGame()">
                 <div class="players" id="online-count">... играют</div>
                 <div class="icon">🏆</div>
                 <div class="title">Апгрейд</div>
             </div>
-
-            <!-- Краш -->
-            <div class="game-card" style="opacity: 0.6;" onclick="showToast('Краш скоро!', false)">
-                <div class="players">Скоро</div>
+            <div class="game-card" onclick="openCrash()">
+                <div class="players" id="crash-online-count">... играют</div>
                 <div class="icon">🚀</div>
                 <div class="title">Краш</div>
             </div>
         </div>
     </div>
 
-    <!-- ЭКРАН ИГРЫ -->
+    <!-- АПГРЕЙД -->
     <div id="game-screen">
         <button class="back-btn" onclick="closeGame()">← Назад</button>
-
         <div class="balance-container" style="position: relative; top:0; right:0; margin-bottom: 15px;">
             <span id="balance-display">... ⭐</span>
         </div>
-
         <div class="wheel-wrapper">
             <div class="wheel-background" id="wheel-bg"></div>
             <div class="wheel-inner">
                 <div class="percent-text" id="percent-text">70%</div>
                 <div class="status-text" id="status-text">ШАНС</div>
             </div>
-            <div class="arrow-container" id="arrow-container">
-                <div class="arrow"></div>
-            </div>
+            <div class="arrow-container" id="arrow-container"><div class="arrow"></div></div>
         </div>
-
         <div class="controls">
             <div class="input-group">
                 <input type="number" id="bet-input" value="10" min="2" max="5000">
                 <span style="color: var(--gold); font-size: 24px;">⭐</span>
             </div>
-
             <div class="quick-bets">
                 <button onclick="setBet(10)">10</button>
                 <button onclick="setBet(100)">100</button>
                 <button onclick="setBet(1000)">1000</button>
                 <button onclick="setBet('max')">MAX</button>
             </div>
-
             <div class="slider-info">
                 <span>Шанс: <span id="chance-label">70</span>%</span>
             </div>
-
             <input type="range" id="chance-slider" min="1" max="70" value="70">
-
             <div class="payout-info" id="payout-label">Выигрыш: ...</div>
         </div>
-
         <button class="btn" id="upgrade-btn" onclick="startUpgrade()">Апгрейд (10 ⭐)</button>
+    </div>
+
+    <!-- КРАШ -->
+    <div id="crash-screen">
+        <button class="back-btn" onclick="closeCrash()">← Назад</button>
+        <div class="balance-container" style="position: relative; top:0; right:0; margin-bottom: 15px;">
+            <span id="crash-balance-display">... ⭐</span>
+        </div>
+        <div class="crash-multiplier" id="crash-multiplier">1.00x</div>
+        <div class="crash-status" id="crash-status">Ожидание...</div>
+
+        <div class="controls">
+            <div class="input-group">
+                <input type="number" id="crash-bet-input" value="10" min="2" max="5000">
+                <span style="color: var(--gold); font-size: 24px;">⭐</span>
+            </div>
+            <div class="quick-bets">
+                <button onclick="setCrashBet(10)">10</button>
+                <button onclick="setCrashBet(100)">100</button>
+                <button onclick="setCrashBet(1000)">1000</button>
+                <button onclick="setCrashBet('max')">MAX</button>
+            </div>
+        </div>
+
+        <button class="btn" id="crash-start-btn" onclick="startCrash()">Начать (10 ⭐)</button>
+        <button class="btn" id="crash-cashout-btn" onclick="cashoutCrash()" style="display:none; margin-top:10px;">Забрать</button>
     </div>
 
     <div class="toast" id="toast"></div>
@@ -526,25 +524,43 @@
         const chanceLabel = document.getElementById('chance-label');
         const payoutLabel = document.getElementById('payout-label');
 
+        const crashMultiplier = document.getElementById('crash-multiplier');
+        const crashStatus = document.getElementById('crash-status');
+        const crashBetInput = document.getElementById('crash-bet-input');
+        const crashStartBtn = document.getElementById('crash-start-btn');
+        const crashCashoutBtn = document.getElementById('crash-cashout-btn');
+        const crashBalanceDisplay = document.getElementById('crash-balance-display');
+
         let currentRotation = 0;
         let currentBalance = 0;
+        let crashPollInterval = null;
+        let crashActive = false;
 
         function openGame() {
             document.getElementById('menu-screen').style.display = 'none';
             document.getElementById('game-screen').style.display = 'flex';
             updateUI();
         }
-
         function closeGame() {
             document.getElementById('menu-screen').style.display = 'block';
             document.getElementById('game-screen').style.display = 'none';
             updateUI();
         }
+        function openCrash() {
+            document.getElementById('menu-screen').style.display = 'none';
+            document.getElementById('crash-screen').style.display = 'flex';
+            crashBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
+            updateCrashUI();
+        }
+        function closeCrash() {
+            document.getElementById('menu-screen').style.display = 'block';
+            document.getElementById('crash-screen').style.display = 'none';
+            if (crashPollInterval) { clearInterval(crashPollInterval); crashPollInterval = null; }
+        }
 
         async function loadBalance() {
             balanceDisplay.innerHTML = `... <span style="color: var(--gold);">⭐</span>`;
             menuBalance.innerHTML = `... ⭐`;
-
             try {
                 const response = await fetch(`${BASE_URL}/balance/${userId}`);
                 if (!response.ok) throw new Error("Ошибка");
@@ -552,10 +568,9 @@
                 currentBalance = data.balance !== undefined ? data.balance : 0;
                 balanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
                 menuBalance.innerHTML = `${currentBalance} ⭐`;
+                crashBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
                 betInput.max = Math.min(currentBalance, 5000);
-            } catch (error) {
-                setTimeout(loadBalance, 3000);
-            }
+            } catch (error) { setTimeout(loadBalance, 3000); }
         }
         loadBalance();
 
@@ -564,8 +579,10 @@
                 const response = await fetch(`${BASE_URL}/online`);
                 const data = await response.json();
                 document.getElementById('online-count').innerText = `${data.online} играют`;
+                document.getElementById('crash-online-count').innerText = `${data.online} играют`;
             } catch (error) {
-                document.getElementById('online-count').innerText = `1 059 играют`;
+                document.getElementById('online-count').innerText = `0 играют`;
+                document.getElementById('crash-online-count').innerText = `0 играют`;
             }
         }
         loadOnline();
@@ -575,31 +592,21 @@
             if (bet < 2) bet = 2;
             if (bet > 5000) bet = 5000;
             betInput.value = bet;
-
             const chance = parseInt(slider.value);
             const winDegrees = (chance / 100) * 360;
-
             wheelBg.style.background = `conic-gradient(var(--success-color) 0deg ${winDegrees}deg, var(--fail-color) ${winDegrees}deg 360deg)`;
-
             percentText.innerText = chance + '%';
             chanceLabel.innerText = chance;
-
             let payout = Math.floor((bet * (100 / chance)) * 0.9);
             if (payout <= bet) payout = bet + 1;
             payoutLabel.innerText = `Выигрыш: ${payout} ⭐`;
-
             btn.innerText = `Апгрейд (${bet} ⭐)`;
         }
-
         function setBet(amount) {
-            if (amount === 'max') {
-                betInput.value = Math.min(currentBalance, 5000) || 2;
-            } else {
-                betInput.value = amount;
-            }
+            if (amount === 'max') { betInput.value = Math.min(currentBalance, 5000) || 2; }
+            else { betInput.value = amount; }
             updateUI();
         }
-
         slider.addEventListener('input', updateUI);
         betInput.addEventListener('input', updateUI);
         updateUI();
@@ -613,54 +620,31 @@
         async function startUpgrade() {
             const bet = parseInt(betInput.value);
             const chance = parseInt(slider.value);
-
-            if (bet > currentBalance) {
-                showToast("Недостаточно звезд на балансе!", false);
-                return;
-            }
-
+            if (bet > currentBalance) { showToast("Недостаточно звезд на балансе!", false); return; }
             btn.disabled = true;
             btn.innerText = "Крутим...";
-
             arrowContainer.style.transition = 'none';
             currentRotation += 1080;
             arrowContainer.style.transform = `rotate(${currentRotation}deg)`;
-
             try {
                 const response = await fetch(RENDER_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        user_id: userId,
-                        chance: chance,
-                        bet: bet,
-                        item_id: "upgrade",
-                        mode: "stars"
-                    })
+                    body: JSON.stringify({ user_id: userId, chance: chance, bet: bet, item_id: "upgrade", mode: "stars" })
                 });
-
                 const data = await response.json();
-
                 if (data.balance !== undefined) {
                     currentBalance = data.balance;
                     balanceDisplay.innerHTML = `${data.balance} <span style="color: var(--gold);">⭐</span>`;
                     menuBalance.innerHTML = `${data.balance} ⭐`;
                 }
-
                 let targetAngle;
                 const winDegrees = (chance / 100) * 360;
-
-                if (data.success) {
-                    targetAngle = Math.floor(Math.random() * (winDegrees - 40)) + 20;
-                } else {
-                    const failDegrees = 360 - winDegrees;
-                    targetAngle = Math.floor(Math.random() * (failDegrees - 40)) + winDegrees + 20;
-                }
-
+                if (data.success) { targetAngle = Math.floor(Math.random() * (winDegrees - 40)) + 20; }
+                else { const failDegrees = 360 - winDegrees; targetAngle = Math.floor(Math.random() * (failDegrees - 40)) + winDegrees + 20; }
                 currentRotation += (4 * 360) + targetAngle;
                 arrowContainer.style.transition = 'transform 3s cubic-bezier(0.17, 0.67, 0.12, 0.99)';
                 arrowContainer.style.transform = `rotate(${currentRotation}deg)`;
-
                 setTimeout(() => {
                     if (data.success) {
                         percentText.innerText = "УСПЕХ";
@@ -674,24 +658,115 @@
                         showToast(data.message, false);
                     }
                 }, 3000);
-
             } catch (error) {
                 showToast("Ошибка сервера. Подождите 30 сек.", false);
             } finally {
                 setTimeout(() => {
                     btn.disabled = false;
                     updateUI();
-
                     setTimeout(() => {
                         percentText.style.color = "white";
                         statusText.innerText = "ШАНС";
                         updateUI();
-
                         arrowContainer.style.transition = 'none';
                         currentRotation = 0;
                         arrowContainer.style.transform = `rotate(0deg)`;
                     }, 2000);
                 }, 4000);
+            }
+        }
+
+        // --- КРАШ ---
+        function setCrashBet(amount) {
+            if (amount === 'max') { crashBetInput.value = Math.min(currentBalance, 5000) || 2; }
+            else { crashBetInput.value = amount; }
+            updateCrashUI();
+        }
+        function updateCrashUI() {
+            let bet = parseInt(crashBetInput.value) || 2;
+            if (bet < 2) bet = 2;
+            if (bet > 5000) bet = 5000;
+            crashBetInput.value = bet;
+            if (!crashActive) crashStartBtn.innerText = `Начать (${bet} ⭐)`;
+        }
+        crashBetInput.addEventListener('input', updateCrashUI);
+        updateCrashUI();
+
+        async function startCrash() {
+            if (crashActive) return;
+            const bet = parseInt(crashBetInput.value);
+            if (bet > currentBalance) { showToast("Недостаточно звезд!", false); return; }
+            try {
+                const response = await fetch(`${BASE_URL}/crash/start`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: userId, bet: bet })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    currentBalance = data.balance;
+                    crashBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
+                    menuBalance.innerHTML = `${currentBalance} ⭐`;
+                    crashActive = true;
+                    crashStartBtn.style.display = 'none';
+                    crashCashoutBtn.style.display = 'block';
+                    crashMultiplier.classList.remove('crashed');
+                    crashStatus.innerText = 'Множитель растёт...';
+                    crashPollInterval = setInterval(pollCrash, 100);
+                } else {
+                    showToast(data.message, false);
+                }
+            } catch (error) {
+                showToast("Ошибка сервера", false);
+            }
+        }
+
+        async function pollCrash() {
+            try {
+                const response = await fetch(`${BASE_URL}/crash/status`);
+                const data = await response.json();
+                if (data.active) {
+                    crashMultiplier.innerText = data.multiplier.toFixed(2) + 'x';
+                } else {
+                    clearInterval(crashPollInterval);
+                    crashPollInterval = null;
+                    crashActive = false;
+                    crashStartBtn.style.display = 'block';
+                    crashCashoutBtn.style.display = 'none';
+                    if (data.crashed) {
+                        crashMultiplier.innerText = data.crash_point.toFixed(2) + 'x';
+                        crashMultiplier.classList.add('crashed');
+                        crashStatus.innerText = '💥 Краш!';
+                        showToast(`Краш на ${data.crash_point.toFixed(2)}x!`, false);
+                    }
+                    loadBalance();
+                }
+            } catch (error) {
+                clearInterval(crashPollInterval);
+                crashPollInterval = null;
+                crashActive = false;
+            }
+        }
+
+        async function cashoutCrash() {
+            try {
+                const response = await fetch(`${BASE_URL}/crash/cashout`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: userId })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showToast(data.message, true);
+                    currentBalance = data.balance;
+                    crashBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
+                    menuBalance.innerHTML = `${currentBalance} ⭐`;
+                    crashStatus.innerText = 'Забрано!';
+                } else {
+                    showToast(data.message, false);
+                }
+            } catch (error) {
+                showToast("Ошибка сервера", false);
             }
         }
     </script>
