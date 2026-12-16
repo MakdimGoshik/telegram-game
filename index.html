@@ -555,16 +555,31 @@
             document.getElementById('game-screen').style.display = 'none';
             updateUI();
         }
-        function openCrash() {
-            document.getElementById('menu-screen').style.display = 'none';
-            document.getElementById('crash-screen').style.display = 'flex';
-            crashBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
-            updateCrashUI();
-        }
-        function closeCrash() {
-            document.getElementById('menu-screen').style.display = 'block';
-            document.getElementById('crash-screen').style.display = 'none';
-            if (crashPollInterval) { clearInterval(crashPollInterval); crashPollInterval = null; }
+       function openCrash() {
+           document.getElementById('menu-screen').style.display = 'none';
+           document.getElementById('crash-screen').style.display = 'flex';
+           crashBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
+           updateCrashUI();
+           // Сброс интерфейса при входе
+           crashMultiplier.innerText = '1.00x';
+           crashMultiplier.classList.remove('crashed');
+           crashStatus.innerText = 'Ожидание...';
+           crashPotential.innerText = 'Забрать: 0 ⭐';
+           crashStartBtn.style.display = 'block';
+           crashCashoutBtn.style.display = 'none';
+       }
+       function closeCrash() {
+           document.getElementById('menu-screen').style.display = 'block';
+           document.getElementById('crash-screen').style.display = 'none';
+           if (crashPollInterval) { clearInterval(crashPollInterval); crashPollInterval = null; }
+           crashActive = false;
+           crashMultiplier.innerText = '1.00x';
+           crashMultiplier.classList.remove('crashed');
+           crashStatus.innerText = 'Ожидание...';
+           crashPotential.innerText = 'Забрать: 0 ⭐';
+           crashStartBtn.style.display = 'block';
+           crashCashoutBtn.style.display = 'none';
+
         }
 
         async function loadBalance() {
