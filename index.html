@@ -106,9 +106,15 @@
         .crash-potential { font-size: 18px; font-weight: 900; color: #00c851; margin-bottom: 10px; text-shadow: 0 0 10px rgba(0,200,81,0.5); }
 
         .roulette-wrapper { position: relative; width: 220px; height: 220px; margin: 0 auto 15px; display: flex; justify-content: center; align-items: center; filter: drop-shadow(0 0 20px rgba(252, 163, 17, 0.4)); }
-        .roulette-wheel { width: 100%; height: 100%; transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99); }
+        .roulette-wheel { 
+            width: 100%; 
+            height: 100%; 
+            transform-origin: center center;
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99); 
+        }
         .roulette-arrow { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 18px solid var(--gold); filter: drop-shadow(0 4px 4px rgba(0,0,0,0.5)); z-index: 10; }
         .roulette-result { font-size: 18px; font-weight: 900; color: var(--gold); margin-bottom: 15px; text-align: center; min-height: 24px; text-shadow: 0 0 10px rgba(252, 163, 17, 0.5); }
+        .debug-info { font-size: 11px; color: #666; margin-bottom: 10px; text-align: center; }
     </style>
 </head>
 <body>
@@ -209,6 +215,7 @@
                 <g id="roulette-sectors"></g>
             </svg>
         </div>
+        <div class="debug-info" id="debug-info">Ожидание...</div>
         <div class="roulette-result" id="roulette-result">Сделайте ставку!</div>
 
         <div class="controls">
@@ -278,15 +285,22 @@
         const rouletteBetInput = document.getElementById('roulette-bet-input');
         const rouletteBalanceDisplay = document.getElementById('roulette-balance-display');
         const rouletteSpinBtn = document.getElementById('roulette-spin-btn');
+        const debugInfo = document.getElementById('debug-info');
 
         let currentRotation = 0;
         let currentBalance = 0;
         let crashPollInterval = null;
         let crashActive = false;
         let rouletteSpinning = false;
-        
-        // Переменная для хранения текущего угла рулетки, чтобы не сбрасывать резко
-        let currentRouletteRotation = 0;
+
+        // Глобальный массив секторов
+        const rouletteMults = [
+            ...Array(20).fill(0),
+            ...Array(10).fill(1),
+            ...Array(10).fill(2),
+            ...Array(5).fill(5),
+            ...Array(1).fill(10)
+        ];
 
         function openGame() {
             document.getElementById('menu-screen').style.display = 'none';
@@ -560,19 +574,11 @@
             const total = 46;
             const anglePerSector = 360 / total;
             const colors = { 10: '#ef4444', 5: '#f59e0b', 2: '#3b82f6', 1: '#10b981', 0: '#6b7280' };
-            const mults = [
-                ...Array(20).fill(0),
-                ...Array(10).fill(1),
-                ...Array(10).fill(2),
-                ...Array(5).fill(5),
-                ...Array(1).fill(10)
-            ];
 
             for (let i = 0; i < total; i++) {
                 const startAngle = i * anglePerSector;
                 const endAngle = (i + 1) * anglePerSector;
                 
-                // Корректируем углы для SVG (сдвиг на -90 градусов, чтобы 0 был сверху)
                 const startRad = (startAngle - 90) * Math.PI / 180;
                 const endRad = (endAngle - 90) * Math.PI / 180;
                 
@@ -586,10 +592,10 @@
                 
                 const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
                 path.setAttribute('d', d);
-                path.setAttribute('fill', colors[mults[i]]);
+                path.setAttribute('fill', colors[rouletteMults[i]]);
                 svgGroup.appendChild(path);
 
-                if (mults[i] > 0) {
+                if (rouletteMults[i] > 0) {
                     const midAngle = (startAngle + endAngle) / 2 - 90;
                     const midRad = midAngle * Math.PI / 180;
                     const tx = 50 + 40 * Math.cos(midRad);
@@ -601,7 +607,7 @@
                     text.setAttribute('font-size', '3');
                     text.setAttribute('font-weight', 'bold');
                     text.setAttribute('text-anchor', 'middle');
-                    text.textContent = mults[i] + 'x';
+                    text.textContent = rouletteMults[i] + 'x';
                     svgGroup.appendChild(text);
                 }
             }
@@ -632,6 +638,7 @@
             rouletteSpinBtn.disabled = true;
             rouletteSpinBtn.innerText = "Крутим...";
             rouletteResult.innerText = "...";
+            debugInfo.innerText = "Загрузка...";
 
             try {
                 const response = await fetch(`${BASE_URL}/roulette/spin`, {
@@ -641,6 +648,8 @@
                 });
                 const data = await response.json();
                 
+                console.log('Full server response:', data);
+                
                 if (data.balance !== undefined) {
                     currentBalance = data.balance;
                     rouletteBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
@@ -649,64 +658,51 @@
 
                 const totalSectors = 46;
                 const anglePerSector = 360 / totalSectors;
-                const winningIndex = data.win_index; 
+                const winningIndex = data.win_index ?? 0;
                 
-                // ЛОГИКА ВРАЩЕНИЯ:
-                // Стрелка указывает вверх (на 12 часов).
-                // Чтобы сектор i оказался под стрелкой, нам нужно повернуть колесо так, 
-                // чтобы центр этого сектора совместился с верхом.
+                // Отладочная информация
+                const sectorMult = rouletteMults[winningIndex] ?? 'N/A';
+                debugInfo.innerText = `idx:${winningIndex} | mult:${sectorMult}x | won:${data.won}`;
+                console.log('Winning index:', winningIndex, 'Mult:', sectorMult);
                 
-                // Центр выигрышного сектора (относительно начала отсчета SVG, который справа):
-                // Но мы хотим считать от верха для удобства.
-                // Угол центра сектора относительно 0 (верха) = index * anglePerSector + halfSector
-                
+                // Центр выигрышного сектора
                 const sectorCenterAngle = (winningIndex * anglePerSector) + (anglePerSector / 2);
                 
-                // Добавляем случайность внутри сектора (чтобы стрелка не всегда была идеально по центру)
-                // От -40% до +40% ширины сектора
+                // Случайное смещение внутри сектора
                 const randomOffset = (Math.random() - 0.5) * (anglePerSector * 0.8);
                 
-                // Целевой угол поворота колеса (против часовой стрелки, чтобы индекс подошел к верху)
-                // Нам нужно повернуть на: 360 - (центр_сектора + смещение)
+                // Целевой угол поворота
                 let targetRotation = 360 - (sectorCenterAngle + randomOffset);
                 
-                // Добавляем минимум 5 полных оборотов для красоты
-                const spins = 5;
-                const fullSpins = 360 * spins;
-                
-                // Текущее положение может быть большим числом, округляем до полного круга для старта следующего спина
-                // или просто прибавляем к текущему значению, чтобы не было скачка назад
-                // Проще всего: вычисляем абсолютный угол, который должен быть на экране
-                
-                // Сбрасываем transition, если это первый спин или после сброса
-                // Но лучше всегда прибавлять к currentRouletteRotation
-                
-                // Нормализуем текущий угол в пределах 0-360 для расчета дельты
-                const currentNormalized = currentRouletteRotation % 360;
-                
-                // Сколько нужно докрутить от текущего положения до целевого?
-                let delta = targetRotation - currentNormalized;
-                if (delta < 0) delta += 360; // Всегда крутим вперед
-                
-                const finalRotation = currentRouletteRotation + fullSpins + delta;
-                currentRouletteRotation = finalRotation;
+                // 5 полных оборотов
+                const fullSpins = 360 * 5;
+                const finalRotation = targetRotation + fullSpins;
 
+                // Сбросить угол без анимации
+                rouletteWheel.style.transition = 'none';
+                rouletteWheel.style.transform = `rotate(0deg)`;
+                
+                // Небольшая задержка для применения сброса
+                await new Promise(resolve => setTimeout(resolve, 50));
+                
+                // Запустить анимацию
                 rouletteWheel.style.transition = 'transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99)';
                 rouletteWheel.style.transform = `rotate(${finalRotation}deg)`;
 
                 setTimeout(() => {
                     if (data.won) {
-                        rouletteResult.innerText = `🎉 ${data.sector.name} — выигрыш ${data.sector.mult * bet} ⭐`;
-                        showToast(data.message, true);
+                        rouletteResult.innerText = `🎉 ${data.sector?.name || sectorMult + 'x'} — выигрыш ${data.sector?.mult * bet || sectorMult * bet} ⭐`;
+                        showToast(data.message || 'Выигрыш!', true);
                     } else {
-                        rouletteResult.innerText = `💥 ${data.sector.name} — мимо`;
-                        showToast(data.message, false);
+                        rouletteResult.innerText = `💥 ${data.sector?.name || sectorMult + 'x'} — мимо`;
+                        showToast(data.message || 'Проигрыш!', false);
                     }
                     rouletteSpinning = false;
                     rouletteSpinBtn.disabled = false;
                     updateRouletteUI();
                 }, 4000);
             } catch (error) {
+                console.error('Spin error:', error);
                 showToast("Ошибка сервера", false);
                 rouletteSpinning = false;
                 rouletteSpinBtn.disabled = false;
