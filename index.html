@@ -18,400 +18,102 @@
         }
 
         body {
-            margin: 0;
-            padding: 15px;
-            background-color: var(--bg-color);
-            color: var(--text-color);
+            margin: 0; padding: 15px; background-color: var(--bg-color); color: var(--text-color);
             font-family: 'Montserrat', sans-serif;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
-            box-sizing: border-box;
-            position: relative;
-            overflow-x: hidden;
+            display: flex; flex-direction: column; align-items: center;
+            min-height: 100vh; box-sizing: border-box; position: relative; overflow-x: hidden;
         }
 
-        /* Снег */
-        .snow {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 1;
-        }
-        .snowflake {
-            position: absolute;
-            color: white;
-            font-size: 1.5em;
-            animation: fall 5s linear infinite;
-            opacity: 0.7;
-        }
-        @keyframes fall {
-            0% { transform: translateY(-100px) rotate(0deg); }
-            100% { transform: translateY(100vh) rotate(360deg); }
-        }
+        .snow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+        .snowflake { position: absolute; color: white; font-size: 1.5em; animation: fall 5s linear infinite; opacity: 0.7; }
+        @keyframes fall { 0% { transform: translateY(-100px) rotate(0deg); } 100% { transform: translateY(100vh) rotate(360deg); } }
 
-        /* Меню */
-        #menu-screen {
-            width: 100%;
-            max-width: 400px;
-            z-index: 2;
-            padding-bottom: 30px;
-        }
-        .header-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-        .logo {
-            font-size: 24px;
-            font-weight: 900;
-            color: var(--gold);
-        }
-        .balance-small {
-            background: rgba(22, 34, 53, 0.8);
-            padding: 8px 15px;
-            border-radius: 20px;
-            border: 1px solid var(--gold);
-            font-weight: 900;
-            font-size: 16px;
-        }
-        .section-title {
-            font-size: 24px;
-            font-weight: 900;
-            margin-bottom: 15px;
-        }
-        .game-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
+        #menu-screen { width: 100%; max-width: 400px; z-index: 2; padding-bottom: 30px; }
+        .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .logo { font-size: 24px; font-weight: 900; color: var(--gold); }
+        .balance-small { background: rgba(22, 34, 53, 0.8); padding: 8px 15px; border-radius: 20px; border: 1px solid var(--gold); font-weight: 900; font-size: 16px; }
+        .section-title { font-size: 24px; font-weight: 900; margin-bottom: 15px; }
+        .game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
         .game-card {
-            background: linear-gradient(145deg, #1e2a3a, #162235);
-            border-radius: 20px;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            cursor: pointer;
-            border: 1px solid rgba(255,255,255,0.1);
-            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
-            transition: transform 0.2s;
-            height: 180px;
-            position: relative;
-            overflow: hidden;
+            background: linear-gradient(145deg, #1e2a3a, #162235); border-radius: 20px; padding: 20px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+            cursor: pointer; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+            transition: transform 0.2s; height: 180px; position: relative; overflow: hidden;
         }
-        .game-card:active {
-            transform: scale(0.96);
-        }
-        .game-card .icon {
-            font-size: 60px;
-            margin-bottom: 10px;
-        }
-        .game-card .title {
-            font-size: 18px;
-            font-weight: 900;
-            color: var(--text-color);
-        }
+        .game-card:active { transform: scale(0.96); }
+        .game-card .icon { font-size: 60px; margin-bottom: 10px; }
+        .game-card .title { font-size: 18px; font-weight: 900; color: var(--text-color); }
         .game-card .players {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            background: rgba(0,0,0,0.5);
-            padding: 4px 10px;
-            border-radius: 10px;
-            font-size: 10px;
-            color: #00c851;
-            display: flex;
-            align-items: center;
-            gap: 5px;
+            position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.5);
+            padding: 4px 10px; border-radius: 10px; font-size: 10px; color: #00c851;
+            display: flex; align-items: center; gap: 5px;
         }
-        .game-card .players::before {
-            content: '';
-            width: 8px;
-            height: 8px;
-            background: #00c851;
-            border-radius: 50%;
-            display: inline-block;
-        }
+        .game-card .players::before { content: ''; width: 8px; height: 8px; background: #00c851; border-radius: 50%; display: inline-block; }
 
-        /* Экраны игр */
-        #game-screen, #crash-screen {
-            display: none;
-            width: 100%;
-            max-width: 320px;
-            z-index: 2;
-            flex-direction: column;
-            align-items: center;
-            padding-bottom: 30px;
+        #game-screen, #crash-screen, #roulette-screen {
+            display: none; width: 100%; max-width: 320px; z-index: 2;
+            flex-direction: column; align-items: center; padding-bottom: 30px;
         }
         .back-btn {
-            align-self: flex-start;
-            background: var(--card-bg);
-            color: var(--gold);
-            border: 1px solid var(--gold);
-            padding: 8px 15px;
-            border-radius: 10px;
-            font-weight: bold;
-            cursor: pointer;
-            margin-bottom: 15px;
-            font-family: 'Montserrat', sans-serif;
+            align-self: flex-start; background: var(--card-bg); color: var(--gold);
+            border: 1px solid var(--gold); padding: 8px 15px; border-radius: 10px;
+            font-weight: bold; cursor: pointer; margin-bottom: 15px; font-family: 'Montserrat', sans-serif;
         }
 
-        /* Колесо апгрейда */
-        .wheel-wrapper {
-            position: relative;
-            width: 240px;
-            height: 240px;
-            margin-bottom: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            filter: drop-shadow(0 0 20px rgba(252, 163, 17, 0.4));
-        }
-        .wheel-background {
-            width: 220px;
-            height: 220px;
-            border-radius: 50%;
-            background: conic-gradient(var(--success-color) 0deg 180deg, var(--fail-color) 180deg 360deg);
-            position: absolute;
-            transition: background 0.3s;
-            mask: radial-gradient(transparent 85px, black 86px);
-            -webkit-mask: radial-gradient(transparent 85px, black 86px);
-        }
-        .wheel-inner {
-            width: 150px;
-            height: 150px;
-            background-color: transparent;
-            border-radius: 50%;
-            position: absolute;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 2;
-        }
-        .percent-text {
-            font-size: 36px;
-            font-weight: 900;
-            color: white;
-            line-height: 1;
-            text-shadow: 0 0 10px rgba(255,255,255,0.5);
-        }
-        .status-text {
-            font-size: 12px;
-            color: #8b9eb0;
-            font-weight: bold;
-            margin-top: 5px;
-            text-transform: uppercase;
-            text-align: center;
-            padding: 0 10px;
-        }
-        .arrow-container {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            top: 0;
-            left: 0;
-            pointer-events: none;
-            z-index: 5;
-        }
-        .arrow {
-            position: absolute;
-            top: -15px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 0;
-            height: 0;
-            border-left: 15px solid transparent;
-            border-right: 15px solid transparent;
-            border-top: 25px solid var(--gold);
-            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.5));
-        }
+        .wheel-wrapper { position: relative; width: 240px; height: 240px; margin-bottom: 20px; display: flex; justify-content: center; align-items: center; filter: drop-shadow(0 0 20px rgba(252, 163, 17, 0.4)); }
+        .wheel-background { width: 220px; height: 220px; border-radius: 50%; background: conic-gradient(var(--success-color) 0deg 180deg, var(--fail-color) 180deg 360deg); position: absolute; transition: background 0.3s; mask: radial-gradient(transparent 85px, black 86px); -webkit-mask: radial-gradient(transparent 85px, black 86px); }
+        .wheel-inner { width: 150px; height: 150px; background-color: transparent; border-radius: 50%; position: absolute; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 2; }
+        .percent-text { font-size: 36px; font-weight: 900; color: white; line-height: 1; text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+        .status-text { font-size: 12px; color: #8b9eb0; font-weight: bold; margin-top: 5px; text-transform: uppercase; text-align: center; padding: 0 10px; }
+        .arrow-container { position: absolute; width: 100%; height: 100%; top: 0; left: 0; pointer-events: none; z-index: 5; }
+        .arrow { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 25px solid var(--gold); filter: drop-shadow(0 4px 4px rgba(0,0,0,0.5)); }
 
-        /* Контролы */
-        .controls {
-            width: 100%;
-            background: var(--card-bg);
-            padding: 15px;
-            border-radius: 20px;
-            margin-bottom: 20px;
-            box-sizing: border-box;
-            border: 1px solid rgba(255,255,255,0.1);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-        }
-        .input-group {
-            display: flex;
-            align-items: center;
-            background: var(--bg-color);
-            border-radius: 12px;
-            padding: 5px 15px;
-            margin-bottom: 15px;
-            border: 1px solid rgba(255,255,255,0.1);
-        }
-        .input-group input {
-            flex: 1;
-            background: transparent;
-            border: none;
-            color: white;
-            font-size: 20px;
-            font-weight: bold;
-            outline: none;
-            padding: 10px 0;
-            font-family: 'Montserrat', sans-serif;
-        }
-        .quick-bets {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 15px;
-        }
-        .quick-bets button {
-            flex: 1;
-            background: var(--bg-color);
-            color: var(--gold);
-            border: 1px solid var(--gold);
-            padding: 8px 0;
-            border-radius: 10px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.2s;
-            font-family: 'Montserrat', sans-serif;
-            font-size: 12px;
-        }
-        .quick-bets button:active {
-            background: var(--gold);
-            color: var(--bg-color);
-        }
-        .slider-info {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 5px;
-            font-weight: bold;
-            font-size: 14px;
-            color: #a9b4c2;
-        }
-        input[type=range] {
-            -webkit-appearance: none;
-            width: 100%;
-            background: transparent;
-            margin-bottom: 15px;
-        }
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            height: 24px;
-            width: 24px;
-            border-radius: 50%;
-            background: var(--gold);
-            cursor: pointer;
-            margin-top: -8px;
-            box-shadow: 0 0 15px var(--gold);
-        }
-        input[type=range]::-webkit-slider-runnable-track {
-            width: 100%;
-            height: 8px;
-            cursor: pointer;
-            background: var(--bg-color);
-            border-radius: 5px;
-        }
-        .payout-info {
-            text-align: center;
-            font-size: 18px;
-            font-weight: 900;
-            color: var(--gold);
-            margin-top: 5px;
-            text-shadow: 0 0 10px rgba(252, 163, 17, 0.5);
-        }
+        .controls { width: 100%; background: var(--card-bg); padding: 15px; border-radius: 20px; margin-bottom: 20px; box-sizing: border-box; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .input-group { display: flex; align-items: center; background: var(--bg-color); border-radius: 12px; padding: 5px 15px; margin-bottom: 15px; border: 1px solid rgba(255,255,255,0.1); }
+        .input-group input { flex: 1; background: transparent; border: none; color: white; font-size: 20px; font-weight: bold; outline: none; padding: 10px 0; font-family: 'Montserrat', sans-serif; }
+        .quick-bets { display: flex; gap: 8px; margin-bottom: 15px; }
+        .quick-bets button { flex: 1; background: var(--bg-color); color: var(--gold); border: 1px solid var(--gold); padding: 8px 0; border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.2s; font-family: 'Montserrat', sans-serif; font-size: 12px; }
+        .quick-bets button:active { background: var(--gold); color: var(--bg-color); }
+
+        .slider-info { display: flex; justify-content: space-between; margin-bottom: 5px; font-weight: bold; font-size: 14px; color: #a9b4c2; }
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; margin-bottom: 15px; }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 24px; width: 24px; border-radius: 50%; background: var(--gold); cursor: pointer; margin-top: -8px; box-shadow: 0 0 15px var(--gold); }
+        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 8px; cursor: pointer; background: var(--bg-color); border-radius: 5px; }
+        .payout-info { text-align: center; font-size: 18px; font-weight: 900; color: var(--gold); margin-top: 5px; text-shadow: 0 0 10px rgba(252, 163, 17, 0.5); }
 
         .btn {
-            background: linear-gradient(135deg, #fca311, #fb8500);
-            color: #121e31;
-            border: none;
-            padding: 18px 40px;
-            border-radius: 15px;
-            font-size: 20px;
-            font-weight: 900;
-            cursor: pointer;
-            box-shadow: 0 10px 20px rgba(251, 133, 0, 0.4);
-            width: 100%;
-            transition: transform 0.1s;
-            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #fca311, #fb8500); color: #121e31; border: none;
+            padding: 18px 40px; border-radius: 15px; font-size: 20px; font-weight: 900;
+            cursor: pointer; box-shadow: 0 10px 20px rgba(251, 133, 0, 0.4); width: 100%;
+            transition: transform 0.1s; font-family: 'Montserrat', sans-serif;
         }
-        .btn:active {
-            transform: scale(0.95);
-        }
-        .btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
+        .btn:active { transform: scale(0.95); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
         .toast {
-            position: fixed;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%) translateY(100px);
-            background: var(--card-bg);
-            color: white;
-            padding: 15px 25px;
-            border-radius: 15px;
-            opacity: 0;
-            transition: all 0.3s ease;
-            text-align: center;
-            width: 80%;
-            max-width: 300px;
-            font-weight: bold;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
-            z-index: 1000;
-            border: 1px solid var(--gold);
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px);
+            background: var(--card-bg); color: white; padding: 15px 25px; border-radius: 15px;
+            opacity: 0; transition: all 0.3s ease; text-align: center; width: 80%; max-width: 300px;
+            font-weight: bold; box-shadow: 0 5px 20px rgba(0,0,0,0.5); z-index: 1000; border: 1px solid var(--gold);
         }
-        .toast.show {
-            transform: translateX(-50%) translateY(0);
-            opacity: 1;
-        }
-        .toast.success {
-            border: 1px solid var(--success-color);
-            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
-        }
-        .toast.error {
-            border: 1px solid var(--fail-color);
-            box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
-        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .toast.success { border: 1px solid var(--success-color); box-shadow: 0 0 20px rgba(16, 185, 129, 0.3); }
+        .toast.error { border: 1px solid var(--fail-color); box-shadow: 0 0 20px rgba(239, 68, 68, 0.3); }
 
-        /* Краш */
-        .crash-multiplier {
-            font-size: 60px;
-            font-weight: 900;
-            color: var(--gold);
-            margin: 20px 0;
-            text-shadow: 0 0 30px rgba(252,163,17,0.8);
-        }
-        .crash-multiplier.crashed {
-            color: var(--fail-color);
-            text-shadow: 0 0 30px rgba(239,68,68,0.8);
-        }
-        .crash-status {
-            font-size: 16px;
-            color: #8b9eb0;
-            margin-bottom: 15px;
-        }
-        .crash-potential {
-            font-size: 18px;
-            font-weight: 900;
-            color: #00c851;
-            margin-bottom: 10px;
-            text-shadow: 0 0 10px rgba(0,200,81,0.5);
-}
+        .crash-multiplier { font-size: 60px; font-weight: 900; color: var(--gold); margin: 20px 0; text-shadow: 0 0 30px rgba(252,163,17,0.8); }
+        .crash-multiplier.crashed { color: var(--fail-color); text-shadow: 0 0 30px rgba(239,68,68,0.8); }
+        .crash-status { font-size: 16px; color: #8b9eb0; margin-bottom: 15px; }
+        .crash-potential { font-size: 18px; font-weight: 900; color: #00c851; margin-bottom: 10px; text-shadow: 0 0 10px rgba(0,200,81,0.5); }
+
+        .roulette-wrapper { position: relative; width: 220px; height: 220px; margin: 0 auto 15px; display: flex; justify-content: center; align-items: center; filter: drop-shadow(0 0 20px rgba(252, 163, 17, 0.4)); }
+        .roulette-wheel { width: 100%; height: 100%; transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99); }
+        .roulette-arrow { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 18px solid var(--gold); filter: drop-shadow(0 4px 4px rgba(0,0,0,0.5)); z-index: 10; }
+        .roulette-result { font-size: 18px; font-weight: 900; color: var(--gold); margin-bottom: 15px; text-align: center; min-height: 24px; text-shadow: 0 0 10px rgba(252, 163, 17, 0.5); }
     </style>
 </head>
 <body>
     <div class="snow" id="snow-container"></div>
 
-    <!-- ГЛАВНОЕ МЕНЮ -->
     <div id="menu-screen">
         <div class="header-bar">
             <div class="logo">Top Winer</div>
@@ -429,10 +131,14 @@
                 <div class="icon">🚀</div>
                 <div class="title">Краш</div>
             </div>
+            <div class="game-card" onclick="openRoulette()">
+                <div class="players" id="roulette-online-count">... играют</div>
+                <div class="icon">🎰</div>
+                <div class="title">Roult Win</div>
+            </div>
         </div>
     </div>
 
-    <!-- АПГРЕЙД -->
     <div id="game-screen">
         <button class="back-btn" onclick="closeGame()">← Назад</button>
         <div class="balance-container" style="position: relative; top:0; right:0; margin-bottom: 15px;">
@@ -466,7 +172,6 @@
         <button class="btn" id="upgrade-btn" onclick="startUpgrade()">Апгрейд (10 ⭐)</button>
     </div>
 
-    <!-- КРАШ -->
     <div id="crash-screen">
         <button class="back-btn" onclick="closeCrash()">← Назад</button>
         <div class="balance-container" style="position: relative; top:0; right:0; margin-bottom: 15px;">
@@ -493,10 +198,38 @@
         <button class="btn" id="crash-cashout-btn" onclick="cashoutCrash()" style="display:none; margin-top:10px;">Забрать</button>
     </div>
 
+    <div id="roulette-screen">
+        <button class="back-btn" onclick="closeRoulette()">← Назад</button>
+        <div class="balance-container" style="position: relative; top:0; right:0; margin-bottom: 15px;">
+            <span id="roulette-balance-display">... ⭐</span>
+        </div>
+        <div class="roulette-wrapper">
+            <div class="roulette-arrow"></div>
+            <svg class="roulette-wheel" id="roulette-wheel" viewBox="0 0 100 100">
+                <g id="roulette-sectors"></g>
+            </svg>
+        </div>
+        <div class="roulette-result" id="roulette-result">Сделайте ставку!</div>
+
+        <div class="controls">
+            <div class="input-group">
+                <input type="number" id="roulette-bet-input" value="10" min="2" max="5000">
+                <span style="color: var(--gold); font-size: 24px;">⭐</span>
+            </div>
+            <div class="quick-bets">
+                <button onclick="setRouletteBet(10)">10</button>
+                <button onclick="setRouletteBet(100)">100</button>
+                <button onclick="setRouletteBet(1000)">1000</button>
+                <button onclick="setRouletteBet('max')">MAX</button>
+            </div>
+        </div>
+
+        <button class="btn" id="roulette-spin-btn" onclick="spinRoulette()">Крутить (10 ⭐)</button>
+    </div>
+
     <div class="toast" id="toast"></div>
 
     <script>
-        // Снег
         const snowContainer = document.getElementById('snow-container');
         for (let i = 0; i < 30; i++) {
             const snowflake = document.createElement('div');
@@ -540,10 +273,17 @@
         const crashCashoutBtn = document.getElementById('crash-cashout-btn');
         const crashBalanceDisplay = document.getElementById('crash-balance-display');
 
+        const rouletteWheel = document.getElementById('roulette-wheel');
+        const rouletteResult = document.getElementById('roulette-result');
+        const rouletteBetInput = document.getElementById('roulette-bet-input');
+        const rouletteBalanceDisplay = document.getElementById('roulette-balance-display');
+        const rouletteSpinBtn = document.getElementById('roulette-spin-btn');
+
         let currentRotation = 0;
         let currentBalance = 0;
         let crashPollInterval = null;
         let crashActive = false;
+        let rouletteSpinning = false;
 
         function openGame() {
             document.getElementById('menu-screen').style.display = 'none';
@@ -555,31 +295,39 @@
             document.getElementById('game-screen').style.display = 'none';
             updateUI();
         }
-       function openCrash() {
-           document.getElementById('menu-screen').style.display = 'none';
-           document.getElementById('crash-screen').style.display = 'flex';
-           crashBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
-           updateCrashUI();
-           // Сброс интерфейса при входе
-           crashMultiplier.innerText = '1.00x';
-           crashMultiplier.classList.remove('crashed');
-           crashStatus.innerText = 'Ожидание...';
-           crashPotential.innerText = 'Забрать: 0 ⭐';
-           crashStartBtn.style.display = 'block';
-           crashCashoutBtn.style.display = 'none';
-       }
-       function closeCrash() {
-           document.getElementById('menu-screen').style.display = 'block';
-           document.getElementById('crash-screen').style.display = 'none';
-           if (crashPollInterval) { clearInterval(crashPollInterval); crashPollInterval = null; }
-           crashActive = false;
-           crashMultiplier.innerText = '1.00x';
-           crashMultiplier.classList.remove('crashed');
-           crashStatus.innerText = 'Ожидание...';
-           crashPotential.innerText = 'Забрать: 0 ⭐';
-           crashStartBtn.style.display = 'block';
-           crashCashoutBtn.style.display = 'none';
-
+        function openCrash() {
+            document.getElementById('menu-screen').style.display = 'none';
+            document.getElementById('crash-screen').style.display = 'flex';
+            crashBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
+            updateCrashUI();
+            crashMultiplier.innerText = '1.00x';
+            crashMultiplier.classList.remove('crashed');
+            crashStatus.innerText = 'Ожидание...';
+            crashPotential.innerText = 'Забрать: 0 ⭐';
+            crashStartBtn.style.display = 'block';
+            crashCashoutBtn.style.display = 'none';
+        }
+        function closeCrash() {
+            document.getElementById('menu-screen').style.display = 'block';
+            document.getElementById('crash-screen').style.display = 'none';
+            if (crashPollInterval) { clearInterval(crashPollInterval); crashPollInterval = null; }
+            crashActive = false;
+            crashMultiplier.innerText = '1.00x';
+            crashMultiplier.classList.remove('crashed');
+            crashStatus.innerText = 'Ожидание...';
+            crashPotential.innerText = 'Забрать: 0 ⭐';
+            crashStartBtn.style.display = 'block';
+            crashCashoutBtn.style.display = 'none';
+        }
+        function openRoulette() {
+            document.getElementById('menu-screen').style.display = 'none';
+            document.getElementById('roulette-screen').style.display = 'flex';
+            rouletteBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
+            updateRouletteUI();
+        }
+        function closeRoulette() {
+            document.getElementById('menu-screen').style.display = 'block';
+            document.getElementById('roulette-screen').style.display = 'none';
         }
 
         async function loadBalance() {
@@ -593,6 +341,7 @@
                 balanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
                 menuBalance.innerHTML = `${currentBalance} ⭐`;
                 crashBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
+                rouletteBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
                 betInput.max = Math.min(currentBalance, 5000);
             } catch (error) { setTimeout(loadBalance, 3000); }
         }
@@ -604,9 +353,11 @@
                 const data = await response.json();
                 document.getElementById('online-count').innerText = `${data.online} играют`;
                 document.getElementById('crash-online-count').innerText = `${data.online} играют`;
+                document.getElementById('roulette-online-count').innerText = `${data.online} играют`;
             } catch (error) {
                 document.getElementById('online-count').innerText = `0 играют`;
                 document.getElementById('crash-online-count').innerText = `0 играют`;
+                document.getElementById('roulette-online-count').innerText = `0 играют`;
             }
         }
         loadOnline();
@@ -700,7 +451,6 @@
             }
         }
 
-        // --- КРАШ ---
         function setCrashBet(amount) {
             if (amount === 'max') { crashBetInput.value = Math.min(currentBalance, 5000) || 2; }
             else { crashBetInput.value = amount; }
@@ -736,6 +486,7 @@
                     crashCashoutBtn.style.display = 'block';
                     crashMultiplier.classList.remove('crashed');
                     crashStatus.innerText = 'Множитель растёт...';
+                    crashPotential.innerText = `Забрать: ${bet} ⭐`;
                     crashPollInterval = setInterval(pollCrash, 100);
                 } else {
                     showToast(data.message, false);
@@ -750,10 +501,10 @@
                 const response = await fetch(`${BASE_URL}/crash/status`);
                 const data = await response.json();
                 if (data.active) {
-                   crashMultiplier.innerText = data.multiplier.toFixed(2) + 'x';
-                const currentBet = parseInt(crashBetInput.value) || 0;
-                const potentialWin = Math.floor(currentBet * data.multiplier);
-                crashPotential.innerText = `Забрать: ${potentialWin} ⭐`;
+                    crashMultiplier.innerText = data.multiplier.toFixed(2) + 'x';
+                    const currentBet = parseInt(crashBetInput.value) || 0;
+                    const potentialWin = Math.floor(currentBet * data.multiplier);
+                    crashPotential.innerText = `Забрать: ${potentialWin} ⭐`;
                 } else {
                     clearInterval(crashPollInterval);
                     crashPollInterval = null;
@@ -764,6 +515,7 @@
                         crashMultiplier.innerText = data.crash_point.toFixed(2) + 'x';
                         crashMultiplier.classList.add('crashed');
                         crashStatus.innerText = '💥 Краш!';
+                        crashPotential.innerText = `Забрать: 0 ⭐`;
                         showToast(`Краш на ${data.crash_point.toFixed(2)}x!`, false);
                     }
                     loadBalance();
@@ -789,11 +541,125 @@
                     crashBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
                     menuBalance.innerHTML = `${currentBalance} ⭐`;
                     crashStatus.innerText = 'Забрано!';
+                    crashPotential.innerText = `Забрать: 0 ⭐`;
                 } else {
                     showToast(data.message, false);
                 }
             } catch (error) {
                 showToast("Ошибка сервера", false);
+            }
+        }
+
+        // --- ROULT WIN ---
+        function generateRouletteSectors() {
+            const svgGroup = document.getElementById('roulette-sectors');
+            svgGroup.innerHTML = '';
+            const total = 46;
+            const anglePerSector = 360 / total;
+            const colors = { 10: '#ef4444', 5: '#f59e0b', 2: '#3b82f6', 1: '#10b981', 0: '#6b7280' };
+            const mults = [
+                ...Array(20).fill(0),
+                ...Array(10).fill(1),
+                ...Array(10).fill(2),
+                ...Array(5).fill(5),
+                ...Array(1).fill(10)
+            ];
+
+            for (let i = 0; i < total; i++) {
+                const startAngle = i * anglePerSector;
+                const endAngle = (i + 1) * anglePerSector;
+                const startRad = (startAngle - 90) * Math.PI / 180;
+                const endRad = (endAngle - 90) * Math.PI / 180;
+                const x1 = 50 + 50 * Math.cos(startRad);
+                const y1 = 50 + 50 * Math.sin(startRad);
+                const x2 = 50 + 50 * Math.cos(endRad);
+                const y2 = 50 + 50 * Math.sin(endRad);
+                const largeArc = anglePerSector > 180 ? 1 : 0;
+                const d = `M50,50 L${x1},${y1} A50,50 0 ${largeArc},1 ${x2},${y2} Z`;
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', d);
+                path.setAttribute('fill', colors[mults[i]]);
+                svgGroup.appendChild(path);
+
+                if (mults[i] > 0) {
+                    const midAngle = (startAngle + endAngle) / 2 - 90;
+                    const midRad = midAngle * Math.PI / 180;
+                    const tx = 50 + 40 * Math.cos(midRad);
+                    const ty = 50 + 40 * Math.sin(midRad);
+                    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    text.setAttribute('x', tx);
+                    text.setAttribute('y', ty);
+                    text.setAttribute('fill', 'white');
+                    text.setAttribute('font-size', '3');
+                    text.setAttribute('font-weight', 'bold');
+                    text.setAttribute('text-anchor', 'middle');
+                    text.textContent = mults[i] + 'x';
+                    svgGroup.appendChild(text);
+                }
+            }
+        }
+        generateRouletteSectors();
+
+        function setRouletteBet(amount) {
+            if (amount === 'max') { rouletteBetInput.value = Math.min(currentBalance, 5000) || 2; }
+            else { rouletteBetInput.value = amount; }
+            updateRouletteUI();
+        }
+        function updateRouletteUI() {
+            let bet = parseInt(rouletteBetInput.value) || 2;
+            if (bet < 2) bet = 2;
+            if (bet > 5000) bet = 5000;
+            rouletteBetInput.value = bet;
+            if (!rouletteSpinning) rouletteSpinBtn.innerText = `Крутить (${bet} ⭐)`;
+        }
+        rouletteBetInput.addEventListener('input', updateRouletteUI);
+        updateRouletteUI();
+
+        async function spinRoulette() {
+            if (rouletteSpinning) return;
+            const bet = parseInt(rouletteBetInput.value);
+            if (bet > currentBalance) { showToast("Недостаточно звезд!", false); return; }
+            rouletteSpinning = true;
+            rouletteSpinBtn.disabled = true;
+            rouletteSpinBtn.innerText = "Крутим...";
+            rouletteResult.innerText = "...";
+
+            try {
+                const response = await fetch(`${BASE_URL}/roulette/spin`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: userId, bet: bet, sector: -1 })
+                });
+                const data = await response.json();
+                if (data.balance !== undefined) {
+                    currentBalance = data.balance;
+                    rouletteBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
+                    menuBalance.innerHTML = `${currentBalance} ⭐`;
+                }
+
+                const sectorAngle = 360 / 46;
+                const targetAngle = (data.win_index * sectorAngle) + (sectorAngle / 2);
+                const totalRotation = 360 * 5 + (360 - targetAngle);
+                rouletteWheel.style.transition = 'transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99)';
+                rouletteWheel.style.transform = `rotate(${totalRotation}deg)`;
+
+                setTimeout(() => {
+                    if (data.won) {
+                        rouletteResult.innerText = `🎉 ${data.sector.name} — выигрыш ${data.sector.mult * bet} ⭐`;
+                        showToast(data.message, true);
+                    } else {
+                        rouletteResult.innerText = `💥 ${data.sector.name} — мимо`;
+                        showToast(data.message, false);
+                    }
+                    rouletteSpinning = false;
+                    rouletteSpinBtn.disabled = false;
+                    updateRouletteUI();
+                }, 4000);
+            } catch (error) {
+                showToast("Ошибка сервера", false);
+                rouletteSpinning = false;
+                rouletteSpinBtn.disabled = false;
+                updateRouletteUI();
             }
         }
     </script>
