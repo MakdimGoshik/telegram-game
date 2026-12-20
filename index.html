@@ -50,7 +50,7 @@
         }
         .game-card .players::before { content: ''; width: 8px; height: 8px; background: #00c851; border-radius: 50%; display: inline-block; }
 
-        #game-screen, #crash-screen, #roulette-screen {
+        #game-screen, #crash-screen, #roulette-screen, #stepluck-screen {
             display: none; width: 100%; max-width: 320px; z-index: 2;
             flex-direction: column; align-items: center; padding-bottom: 30px;
         }
@@ -114,6 +114,138 @@
         .roulette-arrow { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 18px solid var(--gold); filter: drop-shadow(0 4px 4px rgba(0,0,0,0.5)); z-index: 10; }
         .roulette-result { font-size: 18px; font-weight: 900; color: var(--gold); margin-bottom: 15px; text-align: center; min-height: 24px; text-shadow: 0 0 10px rgba(252, 163, 17, 0.5); }
         .debug-info { font-size: 10px; color: #55637a; margin-bottom: 8px; text-align: center; min-height: 12px; }
+
+        /* ========== STEP LUCK ========== */
+        .step-board {
+            width: 100%; max-width: 320px;
+            background: linear-gradient(180deg, #3a4a63 0%, #2a374d 100%);
+            border-radius: 18px; padding: 14px 12px; box-sizing: border-box;
+            margin-bottom: 14px;
+            border: 1px solid rgba(255,255,255,0.08);
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.35);
+            position: relative;
+            overflow: hidden;
+            min-height: 300px;
+        }
+        .step-lanes {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0;
+            height: 100%;
+            position: relative;
+        }
+        .step-lane {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            padding-bottom: 4px;
+        }
+        .step-lane:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            right: 0; top: 0; bottom: 0;
+            border-right: 2px dashed rgba(255,255,255,0.12);
+        }
+        .step-prize {
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+        .step-prize-icon {
+            font-size: 34px;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5));
+        }
+        .step-prize-cost {
+            background: rgba(15, 23, 38, 0.85);
+            color: #ffd166;
+            font-size: 11px;
+            font-weight: 900;
+            padding: 2px 8px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,209,102,0.35);
+        }
+        .step-multiplier-row {
+            display: flex; align-items: flex-end; gap: 6px;
+        }
+        .step-mult {
+            background: linear-gradient(180deg, #6b7d99, #4a5b76);
+            color: #fff;
+            font-size: 12px; font-weight: 900;
+            padding: 4px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.15);
+            box-shadow: 0 3px 0 rgba(0,0,0,0.3);
+        }
+        .step-mult.active {
+            background: linear-gradient(180deg, #ffd166, #f59e0b);
+            color: #1a2233;
+            box-shadow: 0 0 18px rgba(252,163,17,0.8);
+            transform: scale(1.05);
+        }
+        .step-sled {
+            width: 46px; height: 52px;
+            border-radius: 10px;
+            background: linear-gradient(180deg, #d62828, #9b1c1c);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 26px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.45);
+            border: 1px solid rgba(255,255,255,0.15);
+            transition: opacity 0.2s;
+        }
+        .step-sled.passed { opacity: 0.25; }
+        .step-sled.next {
+            box-shadow: 0 0 22px rgba(252,163,17,0.9), 0 6px 14px rgba(0,0,0,0.45);
+            border-color: var(--gold);
+        }
+        .step-track {
+            width: 100%; height: 42px;
+            margin-bottom: 6px;
+            border-radius: 10px;
+            background: repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0 18px, transparent 18px 36px);
+            position: relative;
+        }
+        .step-racer {
+            position: absolute;
+            bottom: 2px;
+            width: 38px; height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(180deg, #ffd166, #fca311);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 0 16px rgba(252,163,17,0.8);
+            transition: left 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 5;
+            border: 2px solid #fff;
+        }
+        .step-status {
+            font-size: 13px; font-weight: 900; text-align: center;
+            margin-bottom: 10px; min-height: 18px;
+            color: var(--gold);
+        }
+        .step-difficulty {
+            display: flex; gap: 8px; margin-bottom: 14px; width: 100%;
+        }
+        .step-difficulty button {
+            flex: 1;
+            background: var(--bg-color);
+            color: #a9b4c2;
+            border: 1px solid rgba(255,255,255,0.12);
+            padding: 10px 0;
+            border-radius: 10px;
+            font-weight: 900;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Montserrat', sans-serif;
+        }
+        .step-difficulty button.active {
+            background: linear-gradient(135deg, #7b61ff, #5b4bff);
+            color: #fff;
+            border-color: #7b61ff;
+            box-shadow: 0 0 14px rgba(123,97,255,0.5);
+        }
     </style>
 </head>
 <body>
@@ -141,10 +273,10 @@
                 <div class="icon">🎰</div>
                 <div class="title">Roult Win</div>
             </div>
-            <div class="game-card" onclick="openBallsRun()">
-                <div class="players" id="balls-online-count">... играют</div>
-                <div class="icon">⚽</div>
-                <div class="title">Balls Run</div>
+            <div class="game-card" onclick="openStepLuck()">
+                <div class="players" id="stepluck-online-count">... играют</div>
+                <div class="icon">🎁</div>
+                <div class="title">Step Luck</div>
             </div>
         </div>
     </div>
@@ -238,6 +370,47 @@
         <button class="btn" id="roulette-spin-btn" onclick="spinRoulette()">Крутить (10 ⭐)</button>
     </div>
 
+    <!-- ========== STEP LUCK SCREEN ========== -->
+    <div id="stepluck-screen">
+        <button class="back-btn" onclick="closeStepLuck()">← Назад</button>
+        <div class="balance-container" style="position: relative; top:0; right:0; margin-bottom: 12px;">
+            <span id="stepluck-balance-display">... ⭐</span>
+        </div>
+
+        <div class="step-board" id="step-board">
+            <div class="step-track" id="step-track">
+                <div class="step-racer" id="step-racer">🎁</div>
+            </div>
+            <div class="step-lanes" id="step-lanes">
+                <!-- заполняется JS -->
+            </div>
+        </div>
+
+        <div class="step-status" id="step-status">Выберите ставку и начните!</div>
+
+        <div class="step-difficulty" id="step-difficulty">
+            <button data-diff="easy" class="active">Лёгкая</button>
+            <button data-diff="medium">Средняя</button>
+            <button data-diff="hard">Тяжёлая</button>
+            <button data-diff="hardcore">Хардкор</button>
+        </div>
+
+        <div class="controls">
+            <div class="input-group">
+                <input type="number" id="stepluck-bet-input" value="10" min="2" max="5000">
+                <span style="color: var(--gold); font-size: 24px;">⭐</span>
+            </div>
+            <div class="quick-bets">
+                <button onclick="setStepLuckBet(10)">10</button>
+                <button onclick="setStepLuckBet(100)">100</button>
+                <button onclick="setStepLuckBet(1000)">1000</button>
+                <button onclick="setStepLuckBet('max')">MAX</button>
+            </div>
+        </div>
+
+        <button class="btn" id="stepluck-start-btn" onclick="startStepLuck()">Начать игру (10 ⭐)</button>
+    </div>
+
     <div class="toast" id="toast"></div>
 
     <script>
@@ -294,6 +467,14 @@
         const rouletteSpinBtn = document.getElementById('roulette-spin-btn');
         const debugInfo = document.getElementById('debug-info');
 
+        const stepBalanceDisplay = document.getElementById('stepluck-balance-display');
+        const stepBetInput = document.getElementById('stepluck-bet-input');
+        const stepStartBtn = document.getElementById('stepluck-start-btn');
+        const stepStatus = document.getElementById('step-status');
+        const stepLanes = document.getElementById('step-lanes');
+        const stepRacer = document.getElementById('step-racer');
+        const stepDifficulty = document.getElementById('step-difficulty');
+
         // ========== СОСТОЯНИЕ ==========
         let currentRotation = 0;
         let currentBalance = 0;
@@ -301,24 +482,21 @@
         let crashActive = false;
         let rouletteSpinning = false;
         let currentRouletteRotation = 0;
+        let stepRunning = false;
+        let stepDifficultyValue = 'easy';
 
-        // ========== СЕКТОРА РУЛЕТКИ (ОБНОВЛЕНО) ==========
-        // 0x — 20, 1x — 10, 2x — 8, 3x — 5, 5x — 5, 10x — 1. Всего 49.
+        // ========== СЕКТОРА РУЛЕТКИ ==========
         const rouletteMults = [
-            ...Array(20).fill(0),   // индексы 0-19  -> 0x (серый)
-            ...Array(10).fill(1),   // индексы 20-29 -> 1x (зелёный)
-            ...Array(8).fill(2),    // индексы 30-37 -> 2x (синий)
-            ...Array(5).fill(3),    // индексы 38-42 -> 3x (фиолетовый)
-            ...Array(5).fill(5),    // индексы 43-47 -> 5x (оранжевый)
-            ...Array(1).fill(10)    // индекс  48    -> 10x (красный)
+            ...Array(20).fill(0),
+            ...Array(10).fill(1),
+            ...Array(8).fill(2),
+            ...Array(5).fill(3),
+            ...Array(5).fill(5),
+            ...Array(1).fill(10)
         ];
         const ROULETTE_COLORS = {
-            0: '#6b7280',
-            1: '#10b981',
-            2: '#3b82f6',
-            3: '#a855f7',
-            5: '#f59e0b',
-            10: '#ef4444'
+            0: '#6b7280', 1: '#10b981', 2: '#3b82f6',
+            3: '#a855f7', 5: '#f59e0b', 10: '#ef4444'
         };
 
         // ========== НАВИГАЦИЯ ==========
@@ -366,8 +544,17 @@
             document.getElementById('menu-screen').style.display = 'block';
             document.getElementById('roulette-screen').style.display = 'none';
         }
-        function openBallsRun() {
-            showToast("🚧 Balls Run скоро выйдет!", false);
+        function openStepLuck() {
+            document.getElementById('menu-screen').style.display = 'none';
+            document.getElementById('stepluck-screen').style.display = 'flex';
+            stepBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
+            buildStepBoard();
+            updateStepLuckUI();
+        }
+        function closeStepLuck() {
+            document.getElementById('menu-screen').style.display = 'block';
+            document.getElementById('stepluck-screen').style.display = 'none';
+            stepRunning = false;
         }
 
         // ========== БАЛАНС / ОНЛАЙН ==========
@@ -383,6 +570,7 @@
                 menuBalance.innerHTML = `${currentBalance} ⭐`;
                 crashBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
                 rouletteBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
+                stepBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
                 betInput.max = Math.min(currentBalance, 5000);
             } catch (error) { setTimeout(loadBalance, 3000); }
         }
@@ -395,12 +583,12 @@
                 document.getElementById('online-count').innerText = `${data.online} играют`;
                 document.getElementById('crash-online-count').innerText = `${data.online} играют`;
                 document.getElementById('roulette-online-count').innerText = `${data.online} играют`;
-                document.getElementById('balls-online-count').innerText = `${data.online} играют`;
+                document.getElementById('stepluck-online-count').innerText = `${data.online} играют`;
             } catch (error) {
                 document.getElementById('online-count').innerText = `0 играют`;
                 document.getElementById('crash-online-count').innerText = `0 играют`;
                 document.getElementById('roulette-online-count').innerText = `0 играют`;
-                document.getElementById('balls-online-count').innerText = `0 играют`;
+                document.getElementById('stepluck-online-count').innerText = `0 играют`;
             }
         }
         loadOnline();
@@ -596,7 +784,7 @@
             }
         }
 
-        // ========== РУЛЕТКА: ГЕНЕРАЦИЯ СЕКТОРОВ ==========
+        // ========== РУЛЕТКА ==========
         function generateRouletteSectors() {
             const svgGroup = document.getElementById('roulette-sectors');
             svgGroup.innerHTML = '';
@@ -637,7 +825,6 @@
         }
         generateRouletteSectors();
 
-        // ========== РУЛЕТКА: СТАВКИ ==========
         function setRouletteBet(amount) {
             if (amount === 'max') { rouletteBetInput.value = Math.min(currentBalance, 5000) || 2; }
             else { rouletteBetInput.value = amount; }
@@ -653,7 +840,6 @@
         rouletteBetInput.addEventListener('input', updateRouletteUI);
         updateRouletteUI();
 
-        // ========== РУЛЕТКА: СПИН ==========
         async function spinRoulette() {
             if (rouletteSpinning) return;
             const bet = parseInt(rouletteBetInput.value);
@@ -672,7 +858,6 @@
                     body: JSON.stringify({ user_id: userId, bet: bet, sector: -1 })
                 });
                 const data = await response.json();
-                console.log('ROULETTE SERVER RESPONSE:', data);
 
                 if (data.balance !== undefined) {
                     currentBalance = data.balance;
@@ -680,16 +865,14 @@
                     menuBalance.innerHTML = `${currentBalance} ⭐`;
                 }
 
-                const total = rouletteMults.length;               // 49
-                const aps = 360 / total;                          // градусов на сектор
+                const total = rouletteMults.length;
+                const aps = 360 / total;
 
-                // 1) Реальный множитель, который выпал на сервере
                 let realMult = (data.sector && typeof data.sector.mult === 'number') ? data.sector.mult : null;
                 if (realMult === null) {
                     realMult = rouletteMults[data.win_index] !== undefined ? rouletteMults[data.win_index] : 0;
                 }
 
-                // 2) Находим индекс сектора на НАШЕМ колесе с этим множителем
                 let finalIndex = -1;
                 if (rouletteMults[data.win_index] === realMult) {
                     finalIndex = data.win_index;
@@ -702,13 +885,11 @@
 
                 debugInfo.innerText = `idx:${finalIndex} | mult:${realMult}x | won:${data.won}`;
 
-                // 3) Угол, при котором центр этого сектора окажется ПОД СТРЕЛКОЙ (сверху)
                 const sectorCenter = finalIndex * aps + aps / 2;
                 const jitter = (Math.random() - 0.5) * aps * 0.7;
                 let target = 360 - (sectorCenter + jitter);
                 target = ((target % 360) + 360) % 360;
 
-                // 4) Крутим вперёд от текущего положения + 5 полных оборотов
                 const currentNorm = ((currentRouletteRotation % 360) + 360) % 360;
                 let delta = target - currentNorm;
                 if (delta < 0) delta += 360;
@@ -718,7 +899,6 @@
                 rouletteWheel.style.transition = 'transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99)';
                 rouletteWheel.style.transform = `rotate(${finalRotation}deg)`;
 
-                // 5) Результат после остановки
                 setTimeout(() => {
                     const winAmount = realMult * bet;
                     if (data.won) {
@@ -733,12 +913,195 @@
                     updateRouletteUI();
                 }, 4100);
             } catch (error) {
-                console.error('SPIN ERROR:', error);
                 showToast("Ошибка сервера", false);
                 rouletteSpinning = false;
                 rouletteSpinBtn.disabled = false;
                 updateRouletteUI();
             }
+        }
+
+        // ========== STEP LUCK ==========
+        const STEP_CONFIGS = {
+            easy:     { winChance: 0.70, mults: [1.45, 2.22, 3.47], prizes: ['⭐', '🧸', '🌹'] },
+            medium:   { winChance: 0.55, mults: [1.60, 2.80, 4.20], prizes: ['⭐', '🧸', '🌹'] },
+            hard:     { winChance: 0.40, mults: [1.80, 3.20, 5.10], prizes: ['⭐', '🧸', '🌹'] },
+            hardcore: { winChance: 0.25, mults: [2.20, 4.00, 6.50], prizes: ['⭐', '🧸', '🌹'] }
+        };
+
+        let stepBoardState = null;
+
+        function buildStepBoard() {
+            const config = STEP_CONFIGS[stepDifficultyValue];
+            const lanes = config.mults.length;
+            stepLanes.innerHTML = '';
+
+            // Позиция персонажа в процентах
+            stepRacer.style.left = 'calc(0% + 4px)';
+
+            for (let i = 0; i < lanes; i++) {
+                const lane = document.createElement('div');
+                lane.className = 'step-lane';
+
+                // Приз сверху
+                const prize = document.createElement('div');
+                prize.className = 'step-prize';
+                prize.innerHTML = `
+                    <div class="step-prize-icon">${config.prizes[i]}</div>
+                    <div class="step-prize-cost">${Math.floor(config.mults[i] * 10)} ⭐</div>
+                `;
+                lane.appendChild(prize);
+
+                // Следующая плитка (сани)
+                const sled = document.createElement('div');
+                sled.className = 'step-sled';
+                sled.innerText = i === 0 ? '🛷' : '🛷';
+                lane.appendChild(sled);
+
+                // Множитель
+                const multRow = document.createElement('div');
+                multRow.className = 'step-multiplier-row';
+                const mult = document.createElement('div');
+                mult.className = 'step-mult';
+                mult.innerText = 'x' + config.mults[i].toFixed(2).replace('.', ',');
+                multRow.appendChild(mult);
+                lane.appendChild(multRow);
+
+                stepLanes.appendChild(lane);
+            }
+
+            stepBoardState = {
+                config,
+                currentLane: 0,
+                totalLanes: lanes,
+                currentMultiplier: 1
+            };
+        }
+
+        function updateStepLuckUI() {
+            let bet = parseInt(stepBetInput.value) || 2;
+            if (bet < 2) bet = 2;
+            if (bet > 5000) bet = 5000;
+            stepBetInput.value = bet;
+            if (!stepRunning) stepStartBtn.innerText = `Начать игру (${bet} ⭐)`;
+        }
+
+        function setStepLuckBet(amount) {
+            if (amount === 'max') { stepBetInput.value = Math.min(currentBalance, 5000) || 2; }
+            else { stepBetInput.value = amount; }
+            updateStepLuckUI();
+        }
+
+        stepBetInput.addEventListener('input', updateStepLuckUI);
+        updateStepLuckUI();
+
+        stepDifficulty.addEventListener('click', (e) => {
+            const btnEl = e.target.closest('button');
+            if (!btnEl || stepRunning) return;
+            stepDifficulty.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+            btnEl.classList.add('active');
+            stepDifficultyValue = btnEl.dataset.diff;
+            buildStepBoard();
+        });
+
+        function moveRacerToLane(laneIndex) {
+            const total = stepBoardState.totalLanes;
+            const leftPercent = (laneIndex / total) * 100;
+            stepRacer.style.left = `calc(${leftPercent}% + 4px)`;
+        }
+
+        async function startStepLuck() {
+            if (stepRunning) return;
+            const bet = parseInt(stepBetInput.value);
+            if (bet > currentBalance) { showToast("Недостаточно звезд!", false); return; }
+            if (!stepBoardState) buildStepBoard();
+
+            stepRunning = true;
+            stepStartBtn.disabled = true;
+            stepStartBtn.innerText = "В пути...";
+
+            // Списываем ставку
+            currentBalance -= bet;
+            stepBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
+            menuBalance.innerHTML = `${currentBalance} ⭐`;
+
+            const config = stepBoardState.config;
+            const lanes = stepBoardState.totalLanes;
+
+            // Сбрасываем визуал
+            stepLanes.querySelectorAll('.step-sled').forEach((el, i) => {
+                el.classList.remove('next', 'passed');
+                if (i === 0) el.classList.add('next');
+            });
+            stepLanes.querySelectorAll('.step-mult').forEach((el, i) => {
+                if (i === 0) el.classList.add('active');
+            });
+
+            // Определяем количество пройденных шагов
+            let passed = 0;
+            let won = false;
+            let finalMult = 0;
+
+            for (let i = 0; i < lanes; i++) {
+                // Случайно решаем: дошли до этой плитки?
+                if (Math.random() < config.winChance) {
+                    passed = i + 1;
+                    won = true;
+                    finalMult = config.mults[i];
+                } else {
+                    won = false;
+                    break;
+                }
+            }
+
+            // Если не дошли ни до одной — 0 множитель
+            if (passed === 0) {
+                won = false;
+                finalMult = 0;
+            }
+
+            stepStatus.innerText = 'Персонаж движется...';
+
+            // Анимация по шагам
+            for (let i = 0; i < lanes; i++) {
+                await new Promise(r => setTimeout(r, 700));
+
+                if (i < passed) {
+                    // Перешли на эту плитку
+                    moveRacerToLane(i + 1);
+                    stepLanes.querySelectorAll('.step-sled')[i]?.classList.add('passed');
+                    stepLanes.querySelectorAll('.step-mult')[i]?.classList.remove('active');
+                    stepLanes.querySelectorAll('.step-mult')[i]?.classList.add('active');
+                    stepStatus.innerText = `Шаг ${i + 1} — x${config.mults[i].toFixed(2).replace('.', ',')}`;
+                } else {
+                    // Споткнулись — показываем падение
+                    stepRacer.style.transform = 'rotate(90deg) translateY(10px)';
+                    stepRacer.innerText = '💥';
+                    stepStatus.innerText = `💥 Споткнулись на шаге ${i + 1}`;
+                    break;
+                }
+            }
+
+            // Финал
+            await new Promise(r => setTimeout(r, 900));
+
+            if (won) {
+                const winAmount = Math.floor(bet * finalMult);
+                currentBalance += winAmount;
+                stepBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
+                menuBalance.innerHTML = `${currentBalance} ⭐`;
+                stepStatus.innerText = `🎉 Победа! x${finalMult.toFixed(2).replace('.', ',')} → +${winAmount} ⭐`;
+                showToast(`🎉 Выигрыш ${winAmount} ⭐!`, true);
+            } else {
+                stepStatus.innerText = `💥 Проигрыш! Потеряно ${bet} ⭐`;
+                showToast(`💥 Проигрыш ${bet} ⭐`, false);
+            }
+
+            stepRacer.innerText = '🎁';
+            stepRacer.style.transform = 'none';
+
+            stepRunning = false;
+            stepStartBtn.disabled = false;
+            updateStepLuckUI();
         }
     </script>
 </body>
