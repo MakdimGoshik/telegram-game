@@ -141,6 +141,11 @@
                 <div class="icon">🎰</div>
                 <div class="title">Roult Win</div>
             </div>
+            <div class="game-card" onclick="openBallsRun()">
+                <div class="players" id="balls-online-count">... играют</div>
+                <div class="icon">⚽</div>
+                <div class="title">Balls Run</div>
+            </div>
         </div>
     </div>
 
@@ -297,15 +302,24 @@
         let rouletteSpinning = false;
         let currentRouletteRotation = 0;
 
-        // ========== СЕКТОРА РУЛЕТКИ (глобально) ==========
+        // ========== СЕКТОРА РУЛЕТКИ (ОБНОВЛЕНО) ==========
+        // 0x — 20, 1x — 10, 2x — 8, 3x — 5, 5x — 5, 10x — 1. Всего 49.
         const rouletteMults = [
             ...Array(20).fill(0),   // индексы 0-19  -> 0x (серый)
             ...Array(10).fill(1),   // индексы 20-29 -> 1x (зелёный)
-            ...Array(10).fill(2),   // индексы 30-39 -> 2x (синий)
-            ...Array(5).fill(5),    // индексы 40-44 -> 5x (оранжевый)
-            ...Array(1).fill(10)    // индекс  45    -> 10x (красный)
+            ...Array(8).fill(2),    // индексы 30-37 -> 2x (синий)
+            ...Array(5).fill(3),    // индексы 38-42 -> 3x (фиолетовый)
+            ...Array(5).fill(5),    // индексы 43-47 -> 5x (оранжевый)
+            ...Array(1).fill(10)    // индекс  48    -> 10x (красный)
         ];
-        const ROULETTE_COLORS = { 0: '#6b7280', 1: '#10b981', 2: '#3b82f6', 5: '#f59e0b', 10: '#ef4444' };
+        const ROULETTE_COLORS = {
+            0: '#6b7280',
+            1: '#10b981',
+            2: '#3b82f6',
+            3: '#a855f7',
+            5: '#f59e0b',
+            10: '#ef4444'
+        };
 
         // ========== НАВИГАЦИЯ ==========
         function openGame() {
@@ -352,6 +366,9 @@
             document.getElementById('menu-screen').style.display = 'block';
             document.getElementById('roulette-screen').style.display = 'none';
         }
+        function openBallsRun() {
+            showToast("🚧 Balls Run скоро выйдет!", false);
+        }
 
         // ========== БАЛАНС / ОНЛАЙН ==========
         async function loadBalance() {
@@ -378,10 +395,12 @@
                 document.getElementById('online-count').innerText = `${data.online} играют`;
                 document.getElementById('crash-online-count').innerText = `${data.online} играют`;
                 document.getElementById('roulette-online-count').innerText = `${data.online} играют`;
+                document.getElementById('balls-online-count').innerText = `${data.online} играют`;
             } catch (error) {
                 document.getElementById('online-count').innerText = `0 играют`;
                 document.getElementById('crash-online-count').innerText = `0 играют`;
                 document.getElementById('roulette-online-count').innerText = `0 играют`;
+                document.getElementById('balls-online-count').innerText = `0 играют`;
             }
         }
         loadOnline();
@@ -634,7 +653,7 @@
         rouletteBetInput.addEventListener('input', updateRouletteUI);
         updateRouletteUI();
 
-        // ========== РУЛЕТКА: СПИН (ИСПРАВЛЕНО) ==========
+        // ========== РУЛЕТКА: СПИН ==========
         async function spinRoulette() {
             if (rouletteSpinning) return;
             const bet = parseInt(rouletteBetInput.value);
@@ -661,7 +680,7 @@
                     menuBalance.innerHTML = `${currentBalance} ⭐`;
                 }
 
-                const total = rouletteMults.length;               // 46
+                const total = rouletteMults.length;               // 49
                 const aps = 360 / total;                          // градусов на сектор
 
                 // 1) Реальный множитель, который выпал на сервере
@@ -673,7 +692,7 @@
                 // 2) Находим индекс сектора на НАШЕМ колесе с этим множителем
                 let finalIndex = -1;
                 if (rouletteMults[data.win_index] === realMult) {
-                    finalIndex = data.win_index;                  // win_index совпадает — используем его
+                    finalIndex = data.win_index;
                 } else {
                     const matches = [];
                     for (let i = 0; i < total; i++) if (rouletteMults[i] === realMult) matches.push(i);
@@ -685,11 +704,11 @@
 
                 // 3) Угол, при котором центр этого сектора окажется ПОД СТРЕЛКОЙ (сверху)
                 const sectorCenter = finalIndex * aps + aps / 2;
-                const jitter = (Math.random() - 0.5) * aps * 0.7; // случайность внутри сектора
+                const jitter = (Math.random() - 0.5) * aps * 0.7;
                 let target = 360 - (sectorCenter + jitter);
                 target = ((target % 360) + 360) % 360;
 
-                // 4) Крутим вперёд от текущего положения + 5 полных оборотов (без рывков)
+                // 4) Крутим вперёд от текущего положения + 5 полных оборотов
                 const currentNorm = ((currentRouletteRotation % 360) + 360) % 360;
                 let delta = target - currentNorm;
                 if (delta < 0) delta += 360;
