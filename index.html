@@ -1006,62 +1006,67 @@
             btnDoCashout.innerText = `Забрать ${cash} ⭐`;
         }
 
-        async function startStepLuck() {
-            if (stepRunning) return;
-            const bet = parseInt(stepBetInput.value);
-            if (bet > currentBalance) { showToast("Недостаточно звезд!", false); return; }
+      async function startStepLuck() {
+          if (stepRunning) return;
+          if (stepStartBtn.disabled) return;
 
-            stepRunning = true;
-            stepStartBtn.disabled = true;
-            stepBetInput.disabled = true;
+          const bet = parseInt(stepBetInput.value) || 2;
+          if (bet > currentBalance) { showToast("Недостаточно звезд!", false); return; }
 
-            // Списываем ставку на сервере
-            try {
-                const response = await fetch(`${BASE_URL}/stepluck/start`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user_id: userId, bet: bet, difficulty: stepDifficultyValue })
-                });
-                const data = await response.json();
-                if (!data.success) {
-                    showToast(data.message || "Ошибка старта", false);
-                    stepRunning = false;
-                    stepStartBtn.disabled = false;
-                    stepBetInput.disabled = false;
-                    return;
-                }
-                if (data.balance !== undefined) {
-                    currentBalance = data.balance;
-                    stepBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
-                    menuBalance.innerHTML = `${currentBalance} ⭐`;
-                }
-            } catch (error) {
-                showToast("Ошибка сервера", false);
-                stepRunning = false;
-                stepStartBtn.disabled = false;
-                stepBetInput.disabled = false;
-                return;
-            }
+          stepRunning = true;
+          stepStartBtn.disabled = true;
+          stepBetInput.disabled = true;
 
-            // Готовим поле
-            buildStepBoard();
-            stepBoardState.currentStep = 0;
-            stepStartBtn.style.display = 'none';
-            stepBetControls.style.display = 'none';
-            stepActions.classList.add('show');
-            btnDoStep.innerText = 'Сделать шаг';
-            btnDoCashout.disabled = false;
-            btnDoCashout.innerText = 'Забрать';
-            btnDoCashout.disabled = true;
-
-            stepLanes.querySelectorAll('.step-sled').forEach((el, i) => {
-                el.classList.remove('next', 'passed', 'crashed');
-                if (i === 0) el.classList.add('next');
-            });
-            stepLanes.querySelectorAll('.step-mult').forEach((el) => el.classList.remove('active'));
-
-            stepStatus.innerText = 'Нажмите «Сделать шаг» или «Забрать»';
+          try {
+              const response = await fetch(`${BASE_URL}/stepluck/start`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ user_id: userId, bet: bet, difficulty: stepDifficultyValue })
+              });
+              const data = await response.json();
+              if (!data.success) {
+                  showToast(data.message || "Ошибка старта", false);
+                  stepRunning = false;
+                  stepStartBtn.disabled = false;
+                  stepBetInput.disabled = false;
+                  return;
+             }
+             if (data.balance !== undefined) {
+                 currentBalance = data.balance;
+                 stepBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
+                 menuBalance.innerHTML = `${currentBalance} ⭐`;
+             }
+         } catch (error) {
+             showToast("Ошибка сервера", false);
+             stepRunning = false;
+             stepStartBtn.disabled = false;
+             stepBetInput.disabled = false;
+             return;
         }
+
+        buildStepBoard();
+        stepBoardState.currentStep = 0;
+
+        stepStartBtn.style.display = 'none';
+        stepBetControls.style.display = 'none';
+        stepDifficulty.style.display = 'none';
+
+        stepActions.classList.add('show');
+        stepActions.style.display = 'flex';
+
+        btnDoStep.disabled = false;
+        btnDoStep.innerText = 'Сделать шаг';
+        btnDoCashout.disabled = true;
+        btnDoCashout.innerText = 'Забрать';
+
+        stepLanes.querySelectorAll('.step-sled').forEach((el, i) => {
+            el.classList.remove('next', 'passed', 'crashed');
+            if (i === 0) el.classList.add('next');
+        });
+        stepLanes.querySelectorAll('.step-mult').forEach((el) => el.classList.remove('active'));
+
+        stepStatus.innerText = 'Нажмите «Сделать шаг» или «Забрать»';
+    }
 
         async function doStepLuckStep() {
             if (!stepRunning) return;
@@ -1185,7 +1190,7 @@
             stepRacer.innerText = '🎁';
             stepRacer.classList.remove('fall');
             stepRacer.style.transform = 'none';
-            btnDoCashout.disabled = false;
+            btnDoStep.disabled = false;
             btnDoCashout.disabled = true;
             buildStepBoard();
             updateStepLuckUI();
