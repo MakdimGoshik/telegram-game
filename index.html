@@ -1050,6 +1050,7 @@
             stepBetControls.style.display = 'none';
             stepActions.classList.add('show');
             btnDoStep.innerText = 'Сделать шаг';
+            btnDoCashout.disabled = false;
             btnDoCashout.innerText = 'Забрать';
             btnDoCashout.disabled = true;
 
@@ -1184,6 +1185,8 @@
             stepRacer.innerText = '🎁';
             stepRacer.classList.remove('fall');
             stepRacer.style.transform = 'none';
+            btnDoCashout.disabled = false;
+            btnDoCashout.disabled = true;
             buildStepBoard();
             updateStepLuckUI();
         }
