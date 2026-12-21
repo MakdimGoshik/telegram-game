@@ -106,7 +106,11 @@
         .crash-potential { font-size: 18px; font-weight: 900; color: #00c851; margin-bottom: 10px; text-shadow: 0 0 10px rgba(0,200,81,0.5); }
 
         .roulette-wrapper { position: relative; width: 220px; height: 220px; margin: 0 auto 15px; display: flex; justify-content: center; align-items: center; filter: drop-shadow(0 0 20px rgba(252, 163, 17, 0.4)); }
-        .roulette-wheel { width: 100%; height: 100%; transform-origin: center center; transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99); }
+        .roulette-wheel {
+            width: 100%; height: 100%;
+            transform-origin: center center;
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+        }
         .roulette-arrow { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 18px solid var(--gold); filter: drop-shadow(0 4px 4px rgba(0,0,0,0.5)); z-index: 10; }
         .roulette-result { font-size: 18px; font-weight: 900; color: var(--gold); margin-bottom: 15px; text-align: center; min-height: 24px; text-shadow: 0 0 10px rgba(252, 163, 17, 0.5); }
         .debug-info { font-size: 10px; color: #55637a; margin-bottom: 8px; text-align: center; min-height: 12px; }
@@ -114,113 +118,188 @@
         /* ========== STEP LUCK ========== */
         .step-board {
             width: 100%; max-width: 320px;
-            background: linear-gradient(180deg, #4a5d7a 0%, #2a374d 100%);
-            border-radius: 18px; padding: 12px; box-sizing: border-box;
+            background:
+                radial-gradient(circle at 50% 0%, rgba(123,97,255,0.25), transparent 60%),
+                linear-gradient(180deg, #3a4f73 0%, #1c2740 100%);
+            border-radius: 22px; padding: 14px 10px 10px;
+            box-sizing: border-box;
             margin-bottom: 12px;
-            border: 1px solid rgba(255,255,255,0.10);
-            box-shadow: inset 0 0 40px rgba(0,0,0,0.45), 0 10px 24px rgba(0,0,0,0.45);
+            border: 1px solid rgba(255,255,255,0.12);
+            box-shadow:
+                inset 0 0 50px rgba(0,0,0,0.55),
+                0 14px 30px rgba(0,0,0,0.6);
             position: relative; overflow: hidden;
-            min-height: 290px;
+            min-height: 320px;
+        }
+        .step-board::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: radial-gradient(circle at 20% 10%, rgba(255,255,255,0.08), transparent 40%),
+                        radial-gradient(circle at 80% 90%, rgba(252,163,17,0.08), transparent 45%);
+            pointer-events: none;
         }
         .step-lanes {
-            display: grid; grid-template-columns: repeat(5, 1fr); gap: 0;
-            height: 100%; position: relative;
+            display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+            height: 100%; position: relative; z-index: 2;
+            align-items: end;
         }
         .step-lane {
             position: relative; display: flex; flex-direction: column;
-            align-items: center; justify-content: flex-end; gap: 4px; padding-bottom: 4px;
+            align-items: center; justify-content: flex-end; gap: 6px; padding-bottom: 6px;
+            min-height: 280px;
         }
         .step-lane:not(:last-child)::after {
-            content: ''; position: absolute; right: 0; top: 0; bottom: 0;
-            border-right: 2px dashed rgba(255,255,255,0.12);
+            content: ''; position: absolute; right: -2px; top: 0; bottom: 0;
+            border-right: 2px dashed rgba(255,255,255,0.10);
         }
-        .step-prize { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-        .step-prize-icon { font-size: 22px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5)); }
+        .step-prize { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+        .step-prize-icon {
+            font-size: 26px;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.6));
+        }
         .step-prize-cost {
-            background: rgba(15,23,38,0.85); color: #ffd166; font-size: 8px; font-weight: 900;
-            padding: 1px 4px; border-radius: 6px; border: 1px solid rgba(255,209,102,0.35);
+            background: linear-gradient(180deg, rgba(20,28,46,0.95), rgba(10,15,25,0.95));
+            color: #ffd166; font-size: 9px; font-weight: 900;
+            padding: 2px 6px; border-radius: 7px;
+            border: 1px solid rgba(255,209,102,0.45);
+            box-shadow: 0 0 8px rgba(252,163,17,0.15);
+        }
+        .step-sled {
+            width: 46px; height: 46px; border-radius: 14px;
+            background:
+                radial-gradient(circle at 30% 25%, rgba(255,255,255,0.35), transparent 55%),
+                linear-gradient(180deg, #60a5fa 0%, #1d4ed8 100%);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            box-shadow:
+                inset 0 -3px 0 rgba(0,0,0,0.35),
+                inset 0 2px 0 rgba(255,255,255,0.28),
+                0 6px 12px rgba(0,0,0,0.55);
+            border: 1px solid rgba(255,255,255,0.18);
+            transition: opacity .25s, transform .25s, box-shadow .25s, filter .25s;
+            position: relative;
+        }
+        .step-sled::after {
+            content: '';
+            position: absolute; inset: 4px;
+            border-radius: 10px;
+            border: 1px dashed rgba(255,255,255,0.25);
+        }
+        .step-sled.passed {
+            opacity: 0.35;
+            transform: scale(0.94);
+            filter: saturate(0.6);
+        }
+        .step-sled.next {
+            border-color: #fca311;
+            background:
+                radial-gradient(circle at 30% 25%, rgba(255,255,255,0.4), transparent 55%),
+                linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+            box-shadow:
+                0 0 22px rgba(252,163,17,0.95),
+                inset 0 -3px 0 rgba(0,0,0,0.35),
+                inset 0 2px 0 rgba(255,255,255,0.3);
+            animation: sledPulse 1.1s ease-in-out infinite;
+        }
+        @keyframes sledPulse {
+            0%,100% { transform: scale(1); }
+            50% { transform: scale(1.07); }
+        }
+        .step-sled.crashed {
+            filter: grayscale(1) brightness(0.55);
+            transform: scale(0.92);
         }
         .step-mult {
-            background: linear-gradient(180deg, #6b7d99, #4a5b76); color: #fff;
-            font-size: 9px; font-weight: 900; padding: 3px 5px; border-radius: 6px;
-            border: 1px solid rgba(255,255,255,0.15);
-            box-shadow: 0 2px 0 rgba(0,0,0,0.3);
+            background: linear-gradient(180deg, #7b8daa, #3d4c66);
+            color: #fff;
+            font-size: 10px; font-weight: 900;
+            padding: 3px 6px; border-radius: 7px;
+            border: 1px solid rgba(255,255,255,0.18);
+            box-shadow: 0 3px 0 rgba(0,0,0,0.35);
             transition: all .25s ease;
         }
         .step-mult.active {
-            background: linear-gradient(180deg, #ffd166, #f59e0b); color: #1a2233;
-            box-shadow: 0 0 14px rgba(252,163,17,0.85); transform: scale(1.08);
-        }
-        .step-sled {
-            width: 34px; height: 38px; border-radius: 9px;
-            background: linear-gradient(180deg, #d62828, #9b1c1c);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 18px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.45);
-            border: 1px solid rgba(255,255,255,0.15);
-            transition: opacity .2s, transform .2s, box-shadow .2s;
-        }
-        .step-sled.passed { opacity: 0.25; transform: scale(0.95); }
-        .step-sled.next {
-            box-shadow: 0 0 18px rgba(252,163,17,0.9), 0 4px 10px rgba(0,0,0,0.45);
-            border-color: var(--gold);
-            animation: sledPulse 1s infinite;
-        }
-        @keyframes sledPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
-        .step-sled.crashed { filter: grayscale(1) brightness(0.6); }
-
-        .step-track {
-            width: 100%; height: 40px; margin-bottom: 6px; border-radius: 10px;
-            background: repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0 14px, transparent 14px 28px);
-            position: relative;
+            background: linear-gradient(180deg, #ffe07a, #f59e0b);
+            color: #1a2233;
+            box-shadow: 0 0 18px rgba(252,163,17,0.9), 0 3px 0 rgba(0,0,0,0.35);
+            transform: scale(1.12);
         }
         .step-racer {
-            position: absolute; bottom: 2px; width: 34px; height: 34px; border-radius: 50%;
-            background: linear-gradient(180deg, #ffd166, #fca311);
+            position: absolute;
+            bottom: 72px;
+            width: 42px; height: 42px; border-radius: 50%;
+            background: linear-gradient(180deg, #ffe07a, #fca311);
             display: flex; align-items: center; justify-content: center;
-            font-size: 18px;
-            box-shadow: 0 0 14px rgba(252,163,17,0.85);
-            transition: left .55s cubic-bezier(0.34, 1.56, 0.64, 1), transform .25s ease;
-            z-index: 5; border: 2px solid #fff;
+            font-size: 22px;
+            box-shadow:
+                0 0 18px rgba(252,163,17,0.95),
+                0 6px 12px rgba(0,0,0,0.5),
+                inset 0 2px 0 rgba(255,255,255,0.5);
+            transition: transform .25s ease, bottom .25s ease;
+            z-index: 7; border: 2px solid #fff;
+            animation: racerDrop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        .step-racer.jump { transform: translateY(-10px) scale(1.1); }
-        .step-racer.fall { transform: rotate(90deg) translateY(14px); filter: grayscale(1); }
-
+        @keyframes racerDrop {
+            0% { transform: translateY(-40px) scale(0.6); opacity: 0; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        .step-racer.jump { transform: translateY(-14px) scale(1.12); }
+        .step-racer.fall { transform: rotate(90deg) translateY(16px); filter: grayscale(1); }
         .step-status {
             font-size: 13px; font-weight: 900; text-align: center;
-            margin-bottom: 10px; min-height: 18px; color: var(--gold);
+            margin-bottom: 12px; min-height: 18px; color: #fca311;
+            text-shadow: 0 0 10px rgba(252,163,17,0.45);
         }
         .step-difficulty { display: flex; gap: 8px; margin-bottom: 14px; width: 100%; }
         .step-difficulty button {
-            flex: 1; background: var(--bg-color); color: #a9b4c2;
-            border: 1px solid rgba(255,255,255,0.12); padding: 10px 0; border-radius: 10px;
-            font-weight: 900; font-size: 12px; cursor: pointer; transition: .2s;
+            flex: 1;
+            background: rgba(15,23,38,0.85);
+            color: #a9b4c2;
+            border: 1px solid rgba(255,255,255,0.12);
+            padding: 10px 0;
+            border-radius: 12px;
+            font-weight: 900; font-size: 12px;
+            cursor: pointer; transition: .2s;
             font-family: 'Montserrat', sans-serif;
+            box-shadow: inset 0 -2px 0 rgba(0,0,0,0.3);
         }
         .step-difficulty button.active {
-            background: linear-gradient(135deg, #7b61ff, #5b4bff); color: #fff;
-            border-color: #7b61ff; box-shadow: 0 0 14px rgba(123,97,255,0.5);
+            background: linear-gradient(135deg, #7b61ff, #5b4bff);
+            color: #fff;
+            border-color: #8b7bff;
+            box-shadow: 0 0 16px rgba(123,97,255,0.6), inset 0 -2px 0 rgba(0,0,0,0.25);
         }
-
         .step-actions {
-            display: none; gap: 10px; width: 100%; margin-top: 6px;
+            display: none; gap: 10px; width: 100%; margin-top: 8px;
         }
         .step-actions.show { display: flex; }
         .step-actions button {
-            flex: 1; border: none; padding: 14px 0; border-radius: 14px;
+            flex: 1; border: none; padding: 16px 0; border-radius: 16px;
             font-weight: 900; font-size: 14px; cursor: pointer;
-            font-family: 'Montserrat', sans-serif; transition: transform 0.1s;
+            font-family: 'Montserrat', sans-serif;
+            transition: transform 0.1s, box-shadow 0.2s, filter 0.2s;
+            position: relative;
+            overflow: hidden;
         }
         .step-actions button:active { transform: scale(0.95); }
         .step-actions .btn-step {
-            background: linear-gradient(135deg, #3b82f6, #2563eb); color: white;
-            box-shadow: 0 8px 18px rgba(37,99,235,0.45);
+            background: linear-gradient(135deg, #60a5fa, #2563eb);
+            color: #fff;
+            box-shadow: 0 10px 22px rgba(37,99,235,0.55), inset 0 -3px 0 rgba(0,0,0,0.25);
         }
+        .step-actions .btn-step::before { content: '🚶'; margin-right: 6px; }
         .step-actions .btn-cash {
-            background: linear-gradient(135deg, #10b981, #059669); color: white;
-            box-shadow: 0 8px 18px rgba(5,150,105,0.45);
+            background: linear-gradient(135deg, #34d399, #059669);
+            color: #fff;
+            box-shadow: 0 10px 22px rgba(5,150,105,0.55), inset 0 -3px 0 rgba(0,0,0,0.25);
         }
-        .step-actions button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .step-actions .btn-cash::before { content: '💰'; margin-right: 6px; }
+        .step-actions button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            filter: grayscale(0.4);
+            box-shadow: none;
+        }
     </style>
 </head>
 <body>
@@ -289,46 +368,104 @@
         <button class="btn" id="upgrade-btn" onclick="startUpgrade()">Апгрейд (10 ⭐)</button>
     </div>
 
+    <div id="crash-screen">
+        <button class="back-btn" onclick="closeCrash()">← Назад</button>
+        <div class="balance-container" style="position: relative; top:0; right:0; margin-bottom: 15px;">
+            <span id="crash-balance-display">... ⭐</span>
+        </div>
+        <div class="crash-multiplier" id="crash-multiplier">1.00x</div>
+        <div class="crash-potential" id="crash-potential">Забрать: 0 ⭐</div>
+        <div class="crash-status" id="crash-status">Ожидание...</div>
+
+        <div class="controls">
+            <div class="input-group">
+                <input type="number" id="crash-bet-input" value="10" min="2" max="5000">
+                <span style="color: var(--gold); font-size: 24px;">⭐</span>
+            </div>
+            <div class="quick-bets">
+                <button onclick="setCrashBet(10)">10</button>
+                <button onclick="setCrashBet(100)">100</button>
+                <button onclick="setCrashBet(1000)">1000</button>
+                <button onclick="setCrashBet('max')">MAX</button>
+            </div>
+        </div>
+
+        <button class="btn" id="crash-start-btn" onclick="startCrash()">Начать (10 ⭐)</button>
+        <button class="btn" id="crash-cashout-btn" onclick="cashoutCrash()" style="display:none; margin-top:10px;">Забрать</button>
+    </div>
+
+    <div id="roulette-screen">
+        <button class="back-btn" onclick="closeRoulette()">← Назад</button>
+        <div class="balance-container" style="position: relative; top:0; right:0; margin-bottom: 15px;">
+            <span id="roulette-balance-display">... ⭐</span>
+        </div>
+        <div class="roulette-wrapper">
+            <div class="roulette-arrow"></div>
+            <svg class="roulette-wheel" id="roulette-wheel" viewBox="0 0 100 100">
+                <g id="roulette-sectors"></g>
+            </svg>
+        </div>
+        <div class="debug-info" id="debug-info"></div>
+        <div class="roulette-result" id="roulette-result">Сделайте ставку!</div>
+
+        <div class="controls">
+            <div class="input-group">
+                <input type="number" id="roulette-bet-input" value="10" min="2" max="5000">
+                <span style="color: var(--gold); font-size: 24px;">⭐</span>
+            </div>
+            <div class="quick-bets">
+                <button onclick="setRouletteBet(10)">10</button>
+                <button onclick="setRouletteBet(100)">100</button>
+                <button onclick="setRouletteBet(1000)">1000</button>
+                <button onclick="setRouletteBet('max')">MAX</button>
+            </div>
+        </div>
+
+        <button class="btn" id="roulette-spin-btn" onclick="spinRoulette()">Крутить (10 ⭐)</button>
+    </div>
+
     <div id="stepluck-screen">
-    <button class="back-btn" onclick="closeStepLuck()">← Назад</button>
-    <div class="balance-container" style="position: relative; top:0; right:0; margin-bottom: 10px;">
-        <span id="stepluck-balance-display">... ⭐</span>
-    </div>
-
-    <div class="step-board" id="step-board">
-        <div class="step-lanes" id="step-lanes"></div>
-    </div>
-
-    <div class="step-status" id="step-status">Выберите ставку и начните!</div>
-
-    <div class="step-difficulty" id="step-difficulty">
-        <button data-diff="easy" class="active">Лёгкая</button>
-        <button data-diff="medium">Средняя</button>
-        <button data-diff="hard">Тяжёлая</button>
-        <button data-diff="hardcore">Хардкор</button>
-    </div>
-
-    <div class="controls" id="step-bet-controls">
-        <div class="input-group">
-            <input type="number" id="stepluck-bet-input" value="10" min="2" max="5000">
-            <span style="color: var(--gold); font-size: 24px;">⭐</span>
+        <button class="back-btn" onclick="closeStepLuck()">← Назад</button>
+        <div class="balance-container" style="position: relative; top:0; right:0; margin-bottom: 10px;">
+            <span id="stepluck-balance-display">... ⭐</span>
         </div>
-        <div class="quick-bets">
-            <button onclick="setStepLuckBet(10)">10</button>
-            <button onclick="setStepLuckBet(100)">100</button>
-            <button onclick="setStepLuckBet(1000)">1000</button>
-            <button onclick="setStepLuckBet('max')">MAX</button>
+
+        <div class="step-board" id="step-board">
+            <div class="step-lanes" id="step-lanes"></div>
+        </div>
+
+        <div class="step-status" id="step-status">Выберите ставку и начните!</div>
+
+        <div class="step-difficulty" id="step-difficulty">
+            <button data-diff="easy" class="active">Лёгкая</button>
+            <button data-diff="medium">Средняя</button>
+            <button data-diff="hard">Тяжёлая</button>
+            <button data-diff="hardcore">Хардкор</button>
+        </div>
+
+        <div class="controls" id="step-bet-controls">
+            <div class="input-group">
+                <input type="number" id="stepluck-bet-input" value="10" min="2" max="5000">
+                <span style="color: var(--gold); font-size: 24px;">⭐</span>
+            </div>
+            <div class="quick-bets">
+                <button onclick="setStepLuckBet(10)">10</button>
+                <button onclick="setStepLuckBet(100)">100</button>
+                <button onclick="setStepLuckBet(1000)">1000</button>
+                <button onclick="setStepLuckBet('max')">MAX</button>
+            </div>
+        </div>
+
+        <button class="btn" id="stepluck-start-btn" onclick="startStepLuck()">Начать игру (10 ⭐)</button>
+
+        <div class="step-actions" id="step-actions">
+            <button class="btn-step" id="btn-do-step" onclick="doStepLuckStep()">Сделать шаг</button>
+            <button class="btn-cash" id="btn-do-cashout" onclick="cashoutStepLuck()">Забрать</button>
         </div>
     </div>
 
-    <button class="btn" id="stepluck-start-btn" onclick="startStepLuck()">Начать игру (10 ⭐)</button>
+    <div class="toast" id="toast"></div>
 
-    <div class="step-actions" id="step-actions">
-        <button class="btn-step" id="btn-do-step" onclick="doStepLuckStep()">Сделать шаг</button>
-        <button class="btn-cash" id="btn-do-cashout" onclick="cashoutStepLuck()">Забрать</button>
-    </div>
-</div>
-    
     <script>
         // ========== СНЕГ ==========
         const snowContainer = document.getElementById('snow-container');
@@ -388,7 +525,6 @@
         const stepStartBtn = document.getElementById('stepluck-start-btn');
         const stepStatus = document.getElementById('step-status');
         const stepLanes = document.getElementById('step-lanes');
-        const stepRacer = document.getElementById('step-racer');
         const stepDifficulty = document.getElementById('step-difficulty');
         const stepActions = document.getElementById('step-actions');
         const btnDoStep = document.getElementById('btn-do-step');
@@ -468,8 +604,6 @@
             document.getElementById('menu-screen').style.display = 'none';
             document.getElementById('stepluck-screen').style.display = 'flex';
             stepBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
-            buildStepBoard();
-            updateStepLuckUI();
             resetStepLuckUI();
         }
         function closeStepLuck() {
@@ -842,329 +976,329 @@
             }
         }
 
-       // ========== STEP LUCK (5 шагов + управление) ==========
-const STEP_CONFIGS = {
-    easy:     { mults: [1.15, 1.45, 1.90, 2.50, 3.47], prizes: ['⭐', '🧸', '🌹', '🎁', '💎'] },
-    medium:   { mults: [1.30, 1.80, 2.60, 3.80, 5.50], prizes: ['⭐', '🧸', '🌹', '🎁', '💎'] },
-    hard:     { mults: [1.50, 2.20, 3.30, 5.00, 7.50], prizes: ['⭐', '🧸', '🌹', '🎁', '💎'] },
-    hardcore: { mults: [1.80, 3.00, 5.00, 8.00, 12.00], prizes: ['⭐', '🧸', '🌹', '🎁', '💎'] }
-};
+        // ========== STEP LUCK (5 шагов + управление) ==========
+        const STEP_CONFIGS = {
+            easy:     { mults: [1.15, 1.45, 1.90, 2.50, 3.47], prizes: ['⭐', '🧸', '🌹', '🎁', '💎'] },
+            medium:   { mults: [1.30, 1.80, 2.60, 3.80, 5.50], prizes: ['⭐', '🧸', '🌹', '🎁', '💎'] },
+            hard:     { mults: [1.50, 2.20, 3.30, 5.00, 7.50], prizes: ['⭐', '🧸', '🌹', '🎁', '💎'] },
+            hardcore: { mults: [1.80, 3.00, 5.00, 8.00, 12.00], prizes: ['⭐', '🧸', '🌹', '🎁', '💎'] }
+        };
 
-let stepBoardState = null;
+        let stepBoardState = null;
 
-function resetStepLuckUI() {
-    stepRunning = false;
-    stepActions.classList.remove('show');
-    stepStartBtn.style.display = 'block';
-    stepStartBtn.disabled = false;
-    stepBetControls.style.display = 'block';
-    stepBetInput.disabled = false;
-    stepDifficulty.style.display = 'flex';
-    stepStatus.innerText = 'Выберите ставку и начните!';
-    btnDoStep.disabled = false;
-    btnDoCashout.disabled = true;
-    buildStepBoard();
-    updateStepLuckUI();
-}
+        function resetStepLuckUI() {
+            stepRunning = false;
+            stepActions.classList.remove('show');
+            stepStartBtn.style.display = 'block';
+            stepStartBtn.disabled = false;
+            stepBetControls.style.display = 'block';
+            stepBetInput.disabled = false;
+            stepDifficulty.style.display = 'flex';
+            stepStatus.innerText = 'Выберите ставку и начните!';
+            btnDoStep.disabled = false;
+            btnDoCashout.disabled = true;
+            buildStepBoard();
+            updateStepLuckUI();
+        }
 
-function buildStepBoard() {
-    const config = STEP_CONFIGS[stepDifficultyValue];
-    const lanes = config.mults.length;
-    stepLanes.innerHTML = '';
+        function buildStepBoard() {
+            const config = STEP_CONFIGS[stepDifficultyValue];
+            const lanes = config.mults.length;
+            stepLanes.innerHTML = '';
 
-    for (let i = 0; i < lanes; i++) {
-        const lane = document.createElement('div');
-        lane.className = 'step-lane';
-        lane.dataset.index = i;
+            for (let i = 0; i < lanes; i++) {
+                const lane = document.createElement('div');
+                lane.className = 'step-lane';
+                lane.dataset.index = i;
 
-        const prize = document.createElement('div');
-        prize.className = 'step-prize';
-        prize.innerHTML = `
-            <div class="step-prize-icon">${config.prizes[i]}</div>
-            <div class="step-prize-cost">${Math.floor(config.mults[i] * 10)} ⭐</div>
-        `;
-        lane.appendChild(prize);
+                const prize = document.createElement('div');
+                prize.className = 'step-prize';
+                prize.innerHTML = `
+                    <div class="step-prize-icon">${config.prizes[i]}</div>
+                    <div class="step-prize-cost">${Math.floor(config.mults[i] * 10)} ⭐</div>
+                `;
+                lane.appendChild(prize);
 
-        const sled = document.createElement('div');
-        sled.className = 'step-sled';
-        lane.appendChild(sled);
+                const sled = document.createElement('div');
+                sled.className = 'step-sled';
+                lane.appendChild(sled);
 
-        const mult = document.createElement('div');
-        mult.className = 'step-mult';
-        mult.innerText = 'x' + config.mults[i].toFixed(2).replace('.', ',');
-        lane.appendChild(mult);
+                const mult = document.createElement('div');
+                mult.className = 'step-mult';
+                mult.innerText = 'x' + config.mults[i].toFixed(2).replace('.', ',');
+                lane.appendChild(mult);
 
-        if (i === 0) {
+                if (i === 0) {
+                    const racer = document.createElement('div');
+                    racer.className = 'step-racer';
+                    racer.id = 'step-racer';
+                    racer.innerText = '🎁';
+                    lane.appendChild(racer);
+                }
+
+                stepLanes.appendChild(lane);
+            }
+
+            stepBoardState = { config, totalLanes: lanes, currentStep: 0 };
+        }
+
+        function updateStepLuckUI() {
+            let bet = parseInt(stepBetInput.value) || 2;
+            if (bet < 2) bet = 2;
+            if (bet > 5000) bet = 5000;
+            stepBetInput.value = bet;
+            if (!stepRunning) stepStartBtn.innerText = `Начать игру (${bet} ⭐)`;
+        }
+
+        function setStepLuckBet(amount) {
+            if (amount === 'max') { stepBetInput.value = Math.min(currentBalance, 5000) || 2; }
+            else { stepBetInput.value = amount; }
+            updateStepLuckUI();
+        }
+
+        stepBetInput.addEventListener('input', updateStepLuckUI);
+        updateStepLuckUI();
+
+        stepDifficulty.addEventListener('click', (e) => {
+            const btnEl = e.target.closest('button');
+            if (!btnEl || stepRunning) return;
+            stepDifficulty.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+            btnEl.classList.add('active');
+            stepDifficultyValue = btnEl.dataset.diff;
+            buildStepBoard();
+        });
+
+        function moveRacerToLane(laneIndex) {
+            const oldRacer = document.getElementById('step-racer');
+            if (oldRacer) oldRacer.remove();
+
+            const lanes = stepLanes.querySelectorAll('.step-lane');
+            if (laneIndex >= lanes.length) return;
+
             const racer = document.createElement('div');
             racer.className = 'step-racer';
             racer.id = 'step-racer';
             racer.innerText = '🎁';
-            lane.appendChild(racer);
+            racer.classList.add('jump');
+            lanes[laneIndex].appendChild(racer);
+            setTimeout(() => racer.classList.remove('jump'), 250);
         }
 
-        stepLanes.appendChild(lane);
-    }
-
-    stepBoardState = { config, totalLanes: lanes, currentStep: 0 };
-}
-
-function updateStepLuckUI() {
-    let bet = parseInt(stepBetInput.value) || 2;
-    if (bet < 2) bet = 2;
-    if (bet > 5000) bet = 5000;
-    stepBetInput.value = bet;
-    if (!stepRunning) stepStartBtn.innerText = `Начать игру (${bet} ⭐)`;
-}
-
-function setStepLuckBet(amount) {
-    if (amount === 'max') { stepBetInput.value = Math.min(currentBalance, 5000) || 2; }
-    else { stepBetInput.value = amount; }
-    updateStepLuckUI();
-}
-
-stepBetInput.addEventListener('input', updateStepLuckUI);
-updateStepLuckUI();
-
-stepDifficulty.addEventListener('click', (e) => {
-    const btnEl = e.target.closest('button');
-    if (!btnEl || stepRunning) return;
-    stepDifficulty.querySelectorAll('button').forEach(b => b.classList.remove('active'));
-    btnEl.classList.add('active');
-    stepDifficultyValue = btnEl.dataset.diff;
-    buildStepBoard();
-});
-
-function moveRacerToLane(laneIndex) {
-    const oldRacer = document.getElementById('step-racer');
-    if (oldRacer) oldRacer.remove();
-
-    const lanes = stepLanes.querySelectorAll('.step-lane');
-    if (laneIndex >= lanes.length) return;
-
-    const racer = document.createElement('div');
-    racer.className = 'step-racer';
-    racer.id = 'step-racer';
-    racer.innerText = '🎁';
-    racer.classList.add('jump');
-    lanes[laneIndex].appendChild(racer);
-    setTimeout(() => racer.classList.remove('jump'), 250);
-}
-
-function updateStepCashoutButton() {
-    const st = stepBoardState;
-    if (!st || st.currentStep === 0) {
-        btnDoCashout.disabled = true;
-        btnDoCashout.innerText = 'Забрать';
-        return;
-    }
-    const mult = st.config.mults[st.currentStep - 1];
-    const bet = parseInt(stepBetInput.value) || 0;
-    const cash = Math.floor(bet * mult);
-    btnDoCashout.disabled = false;
-    btnDoCashout.innerText = `Забрать ${cash} ⭐`;
-}
-
-async function startStepLuck() {
-    if (stepRunning) return;
-    if (stepStartBtn.disabled) return;
-
-    const bet = parseInt(stepBetInput.value) || 2;
-    if (bet > currentBalance) { showToast("Недостаточно звезд!", false); return; }
-
-    stepRunning = true;
-    stepStartBtn.disabled = true;
-    stepBetInput.disabled = true;
-
-    try {
-        const response = await fetch(`${BASE_URL}/stepluck/start`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ user_id: userId, bet: bet, difficulty: stepDifficultyValue })
-        });
-        const data = await response.json();
-        if (!data.success) {
-            showToast(data.message || "Ошибка старта", false);
-            stepRunning = false;
-            stepStartBtn.disabled = false;
-            stepBetInput.disabled = false;
-            return;
-        }
-        if (data.balance !== undefined) {
-            currentBalance = data.balance;
-            stepBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
-            menuBalance.innerHTML = `${currentBalance} ⭐`;
-        }
-    } catch (error) {
-        showToast("Ошибка сервера", false);
-        stepRunning = false;
-        stepStartBtn.disabled = false;
-        stepBetInput.disabled = false;
-        return;
-    }
-
-    buildStepBoard();
-    stepBoardState.currentStep = 0;
-
-    stepStartBtn.style.display = 'none';
-    stepBetControls.style.display = 'none';
-    stepDifficulty.style.display = 'none';
-
-    stepActions.classList.add('show');
-    stepActions.style.display = 'flex';
-
-    btnDoStep.disabled = false;
-    btnDoStep.innerText = 'Сделать шаг';
-    btnDoCashout.disabled = true;
-    btnDoCashout.innerText = 'Забрать';
-
-    stepLanes.querySelectorAll('.step-sled').forEach((el, i) => {
-        el.classList.remove('next', 'passed', 'crashed');
-        if (i === 0) el.classList.add('next');
-    });
-    stepLanes.querySelectorAll('.step-mult').forEach((el) => el.classList.remove('active'));
-
-    stepStatus.innerText = 'Нажмите «Сделать шаг» или «Забрать»';
-}
-
-async function doStepLuckStep() {
-    if (!stepRunning) return;
-    if (btnDoStep.disabled) return;
-    btnDoStep.disabled = true;
-    btnDoCashout.disabled = true;
-
-    try {
-        const response = await fetch(`${BASE_URL}/stepluck/step`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ user_id: userId })
-        });
-        const data = await response.json();
-
-        if (!data.success) {
-            showToast(data.message || "Ошибка шага", false);
-            btnDoStep.disabled = false;
-            updateStepCashoutButton();
-            return;
-        }
-
-        if (data.won) {
-            const stepNum = data.step;
-            stepBoardState.currentStep = stepNum;
-
-            moveRacerToLane(stepNum - 1);
-
-            stepLanes.querySelectorAll('.step-sled')[stepNum - 1]?.classList.add('passed');
-            if (stepNum < stepBoardState.totalLanes) {
-                stepLanes.querySelectorAll('.step-sled')[stepNum]?.classList.add('next');
+        function updateStepCashoutButton() {
+            const st = stepBoardState;
+            if (!st || st.currentStep === 0) {
+                btnDoCashout.disabled = true;
+                btnDoCashout.innerText = 'Забрать';
+                return;
             }
-            stepLanes.querySelectorAll('.step-mult')[stepNum - 1]?.classList.add('active');
+            const mult = st.config.mults[st.currentStep - 1];
+            const bet = parseInt(stepBetInput.value) || 0;
+            const cash = Math.floor(bet * mult);
+            btnDoCashout.disabled = false;
+            btnDoCashout.innerText = `Забрать ${cash} ⭐`;
+        }
 
-            stepStatus.innerText = `Шаг ${stepNum} пройден! x${data.final_mult}`;
+        async function startStepLuck() {
+            if (stepRunning) return;
+            if (stepStartBtn.disabled) return;
 
-            if (data.finished) {
+            const bet = parseInt(stepBetInput.value) || 2;
+            if (bet > currentBalance) { showToast("Недостаточно звезд!", false); return; }
+
+            stepRunning = true;
+            stepStartBtn.disabled = true;
+            stepBetInput.disabled = true;
+
+            try {
+                const response = await fetch(`${BASE_URL}/stepluck/start`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: userId, bet: bet, difficulty: stepDifficultyValue })
+                });
+                const data = await response.json();
+                if (!data.success) {
+                    showToast(data.message || "Ошибка старта", false);
+                    stepRunning = false;
+                    stepStartBtn.disabled = false;
+                    stepBetInput.disabled = false;
+                    return;
+                }
                 if (data.balance !== undefined) {
                     currentBalance = data.balance;
                     stepBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
                     menuBalance.innerHTML = `${currentBalance} ⭐`;
                 }
-                stepStatus.innerText = `🎉 Дошли до конца! +${data.win_amount} ⭐`;
-                showToast(data.message, true);
-                await new Promise(r => setTimeout(r, 1200));
-                finishStepLuckUI();
+            } catch (error) {
+                showToast("Ошибка сервера", false);
+                stepRunning = false;
+                stepStartBtn.disabled = false;
+                stepBetInput.disabled = false;
                 return;
             }
 
-            updateStepCashoutButton();
+            buildStepBoard();
+            stepBoardState.currentStep = 0;
+
+            stepStartBtn.style.display = 'none';
+            stepBetControls.style.display = 'none';
+            stepDifficulty.style.display = 'none';
+
+            stepActions.classList.add('show');
+            stepActions.style.display = 'flex';
+
             btnDoStep.disabled = false;
-            btnDoCashout.disabled = false;
-        } else {
-            const stepNum = data.step;
-            stepLanes.querySelectorAll('.step-sled')[stepNum]?.classList.add('crashed');
+            btnDoStep.innerText = 'Сделать шаг';
+            btnDoCashout.disabled = true;
+            btnDoCashout.innerText = 'Забрать';
+
+            stepLanes.querySelectorAll('.step-sled').forEach((el, i) => {
+                el.classList.remove('next', 'passed', 'crashed');
+                if (i === 0) el.classList.add('next');
+            });
+            stepLanes.querySelectorAll('.step-mult').forEach((el) => el.classList.remove('active'));
+
+            stepStatus.innerText = 'Нажмите «Сделать шаг» или «Забрать»';
+        }
+
+        async function doStepLuckStep() {
+            if (!stepRunning) return;
+            if (btnDoStep.disabled) return;
+            btnDoStep.disabled = true;
+            btnDoCashout.disabled = true;
+
+            try {
+                const response = await fetch(`${BASE_URL}/stepluck/step`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: userId })
+                });
+                const data = await response.json();
+
+                if (!data.success) {
+                    showToast(data.message || "Ошибка шага", false);
+                    btnDoStep.disabled = false;
+                    updateStepCashoutButton();
+                    return;
+                }
+
+                if (data.won) {
+                    const stepNum = data.step;
+                    stepBoardState.currentStep = stepNum;
+
+                    moveRacerToLane(stepNum - 1);
+
+                    stepLanes.querySelectorAll('.step-sled')[stepNum - 1]?.classList.add('passed');
+                    if (stepNum < stepBoardState.totalLanes) {
+                        stepLanes.querySelectorAll('.step-sled')[stepNum]?.classList.add('next');
+                    }
+                    stepLanes.querySelectorAll('.step-mult')[stepNum - 1]?.classList.add('active');
+
+                    stepStatus.innerText = `Шаг ${stepNum} пройден! x${data.final_mult}`;
+
+                    if (data.finished) {
+                        if (data.balance !== undefined) {
+                            currentBalance = data.balance;
+                            stepBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
+                            menuBalance.innerHTML = `${currentBalance} ⭐`;
+                        }
+                        stepStatus.innerText = `🎉 Дошли до конца! +${data.win_amount} ⭐`;
+                        showToast(data.message, true);
+                        await new Promise(r => setTimeout(r, 1200));
+                        finishStepLuckUI();
+                        return;
+                    }
+
+                    updateStepCashoutButton();
+                    btnDoStep.disabled = false;
+                    btnDoCashout.disabled = false;
+                } else {
+                    const stepNum = data.step;
+                    stepLanes.querySelectorAll('.step-sled')[stepNum]?.classList.add('crashed');
+
+                    const racer = document.getElementById('step-racer');
+                    if (racer) {
+                        racer.classList.add('fall');
+                        racer.innerText = '💥';
+                    }
+
+                    stepStatus.innerText = `💥 Споткнулись на шаге ${stepNum + 1}!`;
+                    showToast("💥 Вы споткнулись! Потеряна ставка.", false);
+                    if (data.balance !== undefined) {
+                        currentBalance = data.balance;
+                        stepBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
+                        menuBalance.innerHTML = `${currentBalance} ⭐`;
+                    }
+                    await new Promise(r => setTimeout(r, 1200));
+                    finishStepLuckUI();
+                }
+            } catch (error) {
+                showToast("Ошибка сервера", false);
+                btnDoStep.disabled = false;
+                updateStepCashoutButton();
+            }
+        }
+
+        async function cashoutStepLuck() {
+            if (!stepRunning) return;
+            if (btnDoCashout.disabled) return;
+            btnDoStep.disabled = true;
+            btnDoCashout.disabled = true;
+
+            try {
+                const response = await fetch(`${BASE_URL}/stepluck/cashout`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: userId })
+                });
+                const data = await response.json();
+
+                if (!data.success) {
+                    showToast(data.message || "Ошибка", false);
+                    btnDoStep.disabled = false;
+                    updateStepCashoutButton();
+                    return;
+                }
+
+                if (data.balance !== undefined) {
+                    currentBalance = data.balance;
+                    stepBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
+                    menuBalance.innerHTML = `${currentBalance} ⭐`;
+                }
+                stepStatus.innerText = `✅ Забрано ${data.win_amount} ⭐ (x${data.final_mult})`;
+                showToast(data.message, true);
+                await new Promise(r => setTimeout(r, 1200));
+                finishStepLuckUI();
+            } catch (error) {
+                showToast("Ошибка сервера", false);
+                btnDoStep.disabled = false;
+                updateStepCashoutButton();
+            }
+        }
+
+        function finishStepLuckUI() {
+            stepRunning = false;
+            stepActions.classList.remove('show');
+            stepActions.style.display = 'none';
+            stepStartBtn.style.display = 'block';
+            stepStartBtn.disabled = false;
+            stepBetControls.style.display = 'block';
+            stepBetInput.disabled = false;
+            stepDifficulty.style.display = 'flex';
 
             const racer = document.getElementById('step-racer');
             if (racer) {
-                racer.classList.add('fall');
-                racer.innerText = '💥';
+                racer.innerText = '🎁';
+                racer.classList.remove('fall', 'jump');
             }
 
-            stepStatus.innerText = `💥 Споткнулись на шаге ${stepNum + 1}!`;
-            showToast("💥 Вы споткнулись! Потеряна ставка.", false);
-            if (data.balance !== undefined) {
-                currentBalance = data.balance;
-                stepBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
-                menuBalance.innerHTML = `${currentBalance} ⭐`;
-            }
-            await new Promise(r => setTimeout(r, 1200));
-            finishStepLuckUI();
-        }
-    } catch (error) {
-        showToast("Ошибка сервера", false);
-        btnDoStep.disabled = false;
-        updateStepCashoutButton();
-    }
-}
-
-async function cashoutStepLuck() {
-    if (!stepRunning) return;
-    if (btnDoCashout.disabled) return;
-    btnDoStep.disabled = true;
-    btnDoCashout.disabled = true;
-
-    try {
-        const response = await fetch(`${BASE_URL}/stepluck/cashout`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ user_id: userId })
-        });
-        const data = await response.json();
-
-        if (!data.success) {
-            showToast(data.message || "Ошибка", false);
             btnDoStep.disabled = false;
-            updateStepCashoutButton();
-            return;
+            btnDoCashout.disabled = true;
+            btnDoStep.innerText = 'Сделать шаг';
+            btnDoCashout.innerText = 'Забрать';
+
+            buildStepBoard();
+            updateStepLuckUI();
         }
-
-        if (data.balance !== undefined) {
-            currentBalance = data.balance;
-            stepBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
-            menuBalance.innerHTML = `${currentBalance} ⭐`;
-        }
-        stepStatus.innerText = `✅ Забрано ${data.win_amount} ⭐ (x${data.final_mult})`;
-        showToast(data.message, true);
-        await new Promise(r => setTimeout(r, 1200));
-        finishStepLuckUI();
-    } catch (error) {
-        showToast("Ошибка сервера", false);
-        btnDoStep.disabled = false;
-        updateStepCashoutButton();
-    }
-}
-
-function finishStepLuckUI() {
-    stepRunning = false;
-    stepActions.classList.remove('show');
-    stepActions.style.display = 'none';
-    stepStartBtn.style.display = 'block';
-    stepStartBtn.disabled = false;
-    stepBetControls.style.display = 'block';
-    stepBetInput.disabled = false;
-    stepDifficulty.style.display = 'flex';
-
-    const racer = document.getElementById('step-racer');
-    if (racer) {
-        racer.innerText = '🎁';
-        racer.classList.remove('fall', 'jump');
-    }
-
-    btnDoStep.disabled = false;
-    btnDoCashout.disabled = true;
-    btnDoStep.innerText = 'Сделать шаг';
-    btnDoCashout.innerText = 'Забрать';
-
-    buildStepBoard();
-    updateStepLuckUI();
-}
     </script>
 </body>
 </html>
