@@ -1563,10 +1563,12 @@
             battlePotEl.innerText = state.total_pot;
             battleMultEl.innerText = String(state.multiplier).replace('.', ',') + 'x';
             battleRoundIdEl.innerText = `Игра #${state.round_id}`;
-            battlePlayersCountEl.innerText = `${state.players.length} ${state.players.length === 1 ? 'игрок' : 'игрока'}`;
+            const n = state.players.length;
+            const word = (n % 10 === 1 && n % 100 !== 11) ? 'игрок' : ([2,3,4].includes(n % 10) && ![12,13,14].includes(n % 100) ? 'игрока' : 'игроков');
+            battlePlayersCountEl.innerText = `${n} ${word}`;
 
             const meInGame = state.players.some(p => p.is_me);
-            const canBet = state.phase === 'waiting' && !meInGame;
+            const canBet = (state.phase === 'waiting' || (state.phase === 'countdown' && state.countdown_left > 1)) && !meInGame;
             const canCancel = state.phase === 'waiting' && meInGame;
 
             battleBetControls.style.display = canBet ? 'block' : 'none';
