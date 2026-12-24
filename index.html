@@ -50,7 +50,7 @@
         }
         .game-card .players::before { content: ''; width: 8px; height: 8px; background: #00c851; border-radius: 50%; display: inline-block; }
 
-        #game-screen, #crash-screen, #roulette-screen, #stepluck-screen {
+        #game-screen, #crash-screen, #roulette-screen, #stepluck-screen, #battle-screen {
             display: none; width: 100%; max-width: 320px; z-index: 2;
             flex-direction: column; align-items: center; padding-bottom: 30px;
         }
@@ -300,6 +300,138 @@
             filter: grayscale(0.4);
             box-shadow: none;
         }
+
+        /* ========== ONLINE BATTLE ========== */
+        #battle-screen {
+            max-width: 360px;
+        }
+        .battle-top {
+            width: 100%; display: flex; justify-content: space-between; align-items: center;
+            background: rgba(30, 24, 74, 0.9); border-radius: 16px; padding: 8px 12px;
+            margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.12);
+            font-size: 12px; font-weight: 900; box-sizing: border-box;
+        }
+        .battle-pot-badge {
+            background: linear-gradient(135deg, #7b61ff, #5b4bff);
+            padding: 5px 10px; border-radius: 12px; color: #fff;
+            display: flex; align-items: center; gap: 4px;
+        }
+        .battle-arena {
+            width: 100%; height: 230px; border-radius: 20px;
+            background: #221b52; overflow: hidden; position: relative;
+            display: flex; border: 2px solid rgba(255,255,255,0.12);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            margin-bottom: 12px; box-sizing: border-box;
+        }
+        #battle-zones {
+            display: flex; width: 100%; height: 100%;
+        }
+        .battle-zone {
+            flex-shrink: 0;
+            position: relative; display: flex;
+            align-items: center; justify-content: center;
+            transition: background 0.3s, width 0.4s ease;
+            border-right: 2px solid rgba(255,255,255,0.2);
+            overflow: hidden; box-sizing: border-box;
+        }
+        .battle-zone:last-child { border-right: none; }
+        .battle-zone.winner-zone {
+            animation: zoneWin 0.6s ease-in-out infinite alternate;
+        }
+        @keyframes zoneWin {
+            0% { filter: brightness(1); }
+            100% { filter: brightness(1.4); }
+        }
+        .battle-face {
+            width: 74px; height: 74px; border-radius: 50%;
+            position: relative;
+            border: 3px solid #fff;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.45), inset 0 -6px 0 rgba(0,0,0,0.15);
+            display: flex; align-items: center; justify-content: center;
+            transition: transform 0.3s;
+            flex-shrink: 0;
+        }
+        .battle-face::before {
+            content: '';
+            position: absolute; top: 22px; left: 18px;
+            width: 9px; height: 9px; border-radius: 50%; background: #fff;
+            box-shadow: 28px 0 0 #fff;
+        }
+        .battle-face::after {
+            content: '';
+            position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+            width: 28px; height: 14px;
+            border-bottom: 4px solid #fff;
+            border-radius: 0 0 20px 20px;
+        }
+        .battle-face.shadow-fx {
+            box-shadow: 0 8px 18px rgba(0,0,0,0.45), inset 0 -6px 0 rgba(0,0,0,0.15), 0 0 25px rgba(252,163,17,0.95);
+        }
+        .battle-flyer {
+            position: absolute; width: 34px; height: 34px; border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #fff, #fca311 70%);
+            box-shadow: 0 0 22px #fff, 0 0 35px #fca311;
+            z-index: 10; pointer-events: none;
+            display: none;
+            border: 2px solid #fff; box-sizing: border-box;
+        }
+        .battle-timer-overlay {
+            position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+            background: rgba(11, 19, 31, 0.88); color: #ffd166;
+            padding: 6px 14px; border-radius: 14px;
+            font-weight: 900; font-size: 13px; z-index: 8;
+            border: 1px solid rgba(255,209,102,0.5);
+            display: none; text-align: center; white-space: nowrap;
+        }
+        .battle-waiting-text {
+            position: absolute; inset: 0; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; text-align: center;
+            padding: 20px; color: #d0d6e8; font-weight: 700; font-size: 13px;
+            z-index: 6; pointer-events: none;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+        }
+        .battle-list-card {
+            width: 100%; background: rgba(45, 38, 110, 0.85);
+            border-radius: 18px; padding: 12px; box-sizing: border-box;
+            margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.1);
+        }
+        .battle-list-header {
+            display: flex; justify-content: space-between;
+            font-size: 12px; color: #b8c0d8; font-weight: 700;
+            margin-bottom: 8px; padding: 0 4px;
+        }
+        .battle-player-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 8px 6px; border-radius: 12px;
+            background: rgba(255,255,255,0.05); margin-bottom: 6px;
+        }
+        .battle-player-row:last-child { margin-bottom: 0; }
+        .battle-player-left {
+            display: flex; align-items: center; gap: 10px;
+        }
+        .battle-mini-face {
+            width: 36px; height: 36px; border-radius: 50%;
+            position: relative; border: 2px solid #fff;
+            flex-shrink: 0;
+        }
+        .battle-mini-face::before {
+            content: ''; position: absolute; top: 10px; left: 8px;
+            width: 5px; height: 5px; border-radius: 50%; background: #fff;
+            box-shadow: 14px 0 0 #fff;
+        }
+        .battle-mini-face::after {
+            content: ''; position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+            width: 14px; height: 7px; border-bottom: 2px solid #fff;
+            border-radius: 0 0 10px 10px;
+        }
+        .battle-player-name { font-size: 13px; font-weight: 900; color: #fff; }
+        .battle-player-bet { font-size: 14px; font-weight: 900; color: #ffd166; }
+        .battle-player-pct { font-size: 11px; color: #b8c0d8; font-weight: 700; }
+        .battle-result-banner {
+            font-size: 14px; font-weight: 900; color: #ffd166;
+            text-align: center; min-height: 20px; margin-bottom: 8px;
+            text-shadow: 0 0 10px rgba(252,163,17,0.6);
+        }
     </style>
 </head>
 <body>
@@ -331,6 +463,11 @@
                 <div class="players" id="stepluck-online-count">... играют</div>
                 <div class="icon">🎁</div>
                 <div class="title">Step Luck</div>
+            </div>
+            <div class="game-card" onclick="openBattle()">
+                <div class="players" id="battle-online-count">... играют</div>
+                <div class="icon">⚔️</div>
+                <div class="title">Online Battle</div>
             </div>
         </div>
     </div>
@@ -464,6 +601,52 @@
         </div>
     </div>
 
+    <!-- ========== ONLINE BATTLE SCREEN ========== -->
+    <div id="battle-screen">
+        <button class="back-btn" onclick="closeBattle()">← Назад</button>
+        <div class="balance-container" style="position: relative; top:0; right:0; margin-bottom: 10px;">
+            <span id="battle-balance-display">... ⭐</span>
+        </div>
+
+        <div class="battle-top">
+            <div>На кону <span id="battle-pot">0</span> ⭐</div>
+            <div class="battle-pot-badge">🧸 <span id="battle-mult">1,65x</span></div>
+        </div>
+
+        <div class="battle-arena" id="battle-arena">
+            <div class="battle-timer-overlay" id="battle-timer-overlay">Старт через 10</div>
+            <div id="battle-zones"></div>
+            <div class="battle-waiting-text" id="battle-waiting-text">Ожидание игроков...<br>Минимум 2 участника</div>
+            <div class="battle-flyer" id="battle-flyer"></div>
+        </div>
+
+        <div class="battle-result-banner" id="battle-result-banner"></div>
+
+        <div class="battle-list-card">
+            <div class="battle-list-header">
+                <span id="battle-players-count">0 игроков</span>
+                <span id="battle-round-id">Игра #0</span>
+            </div>
+            <div id="battle-players-list"></div>
+        </div>
+
+        <div class="controls" id="battle-bet-controls">
+            <div class="input-group">
+                <input type="number" id="battle-bet-input" value="10" min="1" max="5000">
+                <span style="color: var(--gold); font-size: 24px;">⭐</span>
+            </div>
+            <div class="quick-bets">
+                <button onclick="setBattleBet(1)">1</button>
+                <button onclick="setBattleBet(10)">10</button>
+                <button onclick="setBattleBet(100)">100</button>
+                <button onclick="setBattleBet('max')">MAX</button>
+            </div>
+        </div>
+
+        <button class="btn" id="battle-bet-btn" onclick="placeBattleBet()">Добавить ставку (10 ⭐)</button>
+        <button class="btn" id="battle-cancel-btn" onclick="cancelBattleBet()" style="display:none; margin-top:10px; background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff;">Отменить ставку</button>
+    </div>
+
     <div class="toast" id="toast"></div>
 
     <script>
@@ -487,6 +670,7 @@
         tg.setHeaderColor('#0b131f');
 
         const userId = tg.initDataUnsafe?.user?.id || 5769567291;
+        const userName = tg.initDataUnsafe?.user?.first_name || tg.initDataUnsafe?.user?.username || ("Игрок " + String(userId).slice(-4));
         const RENDER_URL = 'https://bot-server-1n3y.onrender.com/api/upgrade';
         const BASE_URL = RENDER_URL.replace('/upgrade', '');
 
@@ -531,6 +715,23 @@
         const btnDoCashout = document.getElementById('btn-do-cashout');
         const stepBetControls = document.getElementById('step-bet-controls');
 
+        const battleBalanceDisplay = document.getElementById('battle-balance-display');
+        const battlePotEl = document.getElementById('battle-pot');
+        const battleMultEl = document.getElementById('battle-mult');
+        const battleArena = document.getElementById('battle-arena');
+        const battleZonesEl = document.getElementById('battle-zones');
+        const battleFlyer = document.getElementById('battle-flyer');
+        const battleTimerOverlay = document.getElementById('battle-timer-overlay');
+        const battleWaitingText = document.getElementById('battle-waiting-text');
+        const battleResultBanner = document.getElementById('battle-result-banner');
+        const battlePlayersCountEl = document.getElementById('battle-players-count');
+        const battleRoundIdEl = document.getElementById('battle-round-id');
+        const battlePlayersList = document.getElementById('battle-players-list');
+        const battleBetInput = document.getElementById('battle-bet-input');
+        const battleBetBtn = document.getElementById('battle-bet-btn');
+        const battleCancelBtn = document.getElementById('battle-cancel-btn');
+        const battleBetControls = document.getElementById('battle-bet-controls');
+
         // ========== СОСТОЯНИЕ ==========
         let currentRotation = 0;
         let currentBalance = 0;
@@ -540,6 +741,14 @@
         let currentRouletteRotation = 0;
         let stepRunning = false;
         let stepDifficultyValue = 'easy';
+
+        let battleActiveScreen = false;
+        let battlePollTimer = null;
+        let battleAnimFrame = null;
+        let battleAnimatedRound = null;
+        let battleLastPhase = null;
+        let battleCurrentState = null;
+        let battleDomSig = null;
 
         // ========== СЕКТОРА РУЛЕТКИ ==========
         const rouletteMults = [
@@ -612,6 +821,27 @@
             stepRunning = false;
             resetStepLuckUI();
         }
+        function openBattle() {
+            document.getElementById('menu-screen').style.display = 'none';
+            document.getElementById('battle-screen').style.display = 'flex';
+            battleActiveScreen = true;
+            battleBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
+            battleAnimatedRound = null;
+            battleLastPhase = null;
+            battleDomSig = null;
+            battleFlyer.style.display = 'none';
+            updateBattleUI();
+            pollBattle();
+            if (!battlePollTimer) battlePollTimer = setInterval(pollBattle, 500);
+        }
+        function closeBattle() {
+            battleActiveScreen = false;
+            document.getElementById('menu-screen').style.display = 'block';
+            document.getElementById('battle-screen').style.display = 'none';
+            if (battlePollTimer) { clearInterval(battlePollTimer); battlePollTimer = null; }
+            if (battleAnimFrame) { cancelAnimationFrame(battleAnimFrame); battleAnimFrame = null; }
+            battleFlyer.style.display = 'none';
+        }
 
         // ========== БАЛАНС / ОНЛАЙН ==========
         async function loadBalance() {
@@ -627,6 +857,7 @@
                 crashBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
                 rouletteBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
                 stepBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
+                battleBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
                 betInput.max = Math.min(currentBalance, 5000);
             } catch (error) { setTimeout(loadBalance, 3000); }
         }
@@ -640,11 +871,13 @@
                 document.getElementById('crash-online-count').innerText = `${data.online} играют`;
                 document.getElementById('roulette-online-count').innerText = `${data.online} играют`;
                 document.getElementById('stepluck-online-count').innerText = `${data.online} играют`;
+                document.getElementById('battle-online-count').innerText = `${data.online} играют`;
             } catch (error) {
                 document.getElementById('online-count').innerText = `0 играют`;
                 document.getElementById('crash-online-count').innerText = `0 играют`;
                 document.getElementById('roulette-online-count').innerText = `0 играют`;
                 document.getElementById('stepluck-online-count').innerText = `0 играют`;
+                document.getElementById('battle-online-count').innerText = `0 играют`;
             }
         }
         loadOnline();
@@ -976,7 +1209,7 @@
             }
         }
 
-        // ========== STEP LUCK (5 шагов + управление) ==========
+        // ========== STEP LUCK ==========
         const STEP_CONFIGS = {
             easy:     { mults: [1.15, 1.45, 1.90, 2.50, 3.47], prizes: ['⭐', '🧸', '🌹', '🎁', '💎'] },
             medium:   { mults: [1.30, 1.80, 2.60, 3.80, 5.50], prizes: ['⭐', '🧸', '🌹', '🎁', '💎'] },
@@ -1298,6 +1531,274 @@
 
             buildStepBoard();
             updateStepLuckUI();
+        }
+
+        // ========== ONLINE BATTLE ==========
+        function setBattleBet(amount) {
+            if (amount === 'max') { battleBetInput.value = Math.min(currentBalance, 5000) || 1; }
+            else { battleBetInput.value = amount; }
+            updateBattleUI();
+        }
+        function updateBattleUI() {
+            let bet = parseInt(battleBetInput.value) || 1;
+            if (bet < 1) bet = 1;
+            if (bet > 5000) bet = 5000;
+            battleBetInput.value = bet;
+            battleBetBtn.innerText = `Добавить ставку (${bet} ⭐)`;
+        }
+        battleBetInput.addEventListener('input', updateBattleUI);
+        updateBattleUI();
+
+        async function pollBattle() {
+            if (!battleActiveScreen) return;
+            try {
+                const response = await fetch(`${BASE_URL}/battle/status?user_id=${userId}`);
+                const state = await response.json();
+                renderBattle(state);
+            } catch (e) {}
+        }
+
+        function renderBattle(state) {
+            battleCurrentState = state;
+            battlePotEl.innerText = state.total_pot;
+            battleMultEl.innerText = String(state.multiplier).replace('.', ',') + 'x';
+            battleRoundIdEl.innerText = `Игра #${state.round_id}`;
+            battlePlayersCountEl.innerText = `${state.players.length} ${state.players.length === 1 ? 'игрок' : 'игрока'}`;
+
+            const meInGame = state.players.some(p => p.is_me);
+            const canBet = state.phase === 'waiting' && !meInGame;
+            const canCancel = state.phase === 'waiting' && meInGame;
+
+            battleBetControls.style.display = canBet ? 'block' : 'none';
+            battleBetBtn.style.display = canBet ? 'block' : 'none';
+            battleCancelBtn.style.display = canCancel ? 'block' : 'none';
+
+            if (meInGame && state.phase === 'waiting') {
+                battleResultBanner.innerText = '✅ Ваша ставка принята! Ждём других игроков...';
+            } else if (state.phase === 'waiting') {
+                battleResultBanner.innerText = 'Сделайте ставку, чтобы вступить в бой!';
+            } else if (state.phase === 'countdown') {
+                battleResultBanner.innerText = `⏳ Старт через ${Math.ceil(state.countdown_left)} сек.`;
+            } else if (state.phase === 'animating') {
+                battleResultBanner.innerText = '🎲 Шарик летает...';
+            } else if (state.phase === 'finished') {
+                battleResultBanner.innerText = `🏆 Победитель: ${state.winner_name || '—'} (+${state.payout} ⭐)`;
+                if (state.credited) {
+                    loadBalance();
+                }
+            }
+
+            if (state.phase === 'countdown') {
+                battleTimerOverlay.style.display = 'block';
+                battleTimerOverlay.innerText = `Старт через ${Math.ceil(state.countdown_left)}`;
+            } else if (state.phase === 'animating') {
+                battleTimerOverlay.style.display = 'block';
+                battleTimerOverlay.innerText = `Шарик летит...`;
+            } else {
+                battleTimerOverlay.style.display = 'none';
+            }
+
+            const domSig = state.round_id + '|' + state.phase + '|' + state.players.map(p => p.user_id + ':' + p.bet + ':' + p.percent).join(',') + '|' + (state.winner_id || 0);
+
+            if (battleDomSig !== domSig) {
+                battleDomSig = domSig;
+
+                battleZonesEl.innerHTML = '';
+                if (state.players.length === 0) {
+                    battleWaitingText.style.display = 'flex';
+                } else {
+                    battleWaitingText.style.display = (state.players.length < 2 && state.phase === 'waiting') ? 'flex' : 'none';
+                    state.players.forEach(p => {
+                        const zone = document.createElement('div');
+                        zone.className = 'battle-zone';
+                        zone.dataset.userId = p.user_id;
+                        zone.style.width = p.percent + '%';
+                        zone.style.background = `linear-gradient(180deg, ${p.color}cc, ${p.color}88)`;
+
+                        const face = document.createElement('div');
+                        face.className = 'battle-face';
+                        face.style.background = p.color;
+
+                        if (p.percent < 15) face.style.transform = 'scale(0.55)';
+                        else if (p.percent < 30) face.style.transform = 'scale(0.75)';
+
+                        if ((state.phase === 'animating' || state.phase === 'finished') && state.winner_id === p.user_id) {
+                            zone.classList.add('winner-zone');
+                            face.classList.add('shadow-fx');
+                        }
+
+                        zone.appendChild(face);
+                        battleZonesEl.appendChild(zone);
+                    });
+                }
+
+                battlePlayersList.innerHTML = '';
+                if (state.players.length === 0) {
+                    battlePlayersList.innerHTML = `<div style="text-align:center;padding:12px;color:#9aa5bd;font-size:12px;">Пока нет игроков</div>`;
+                } else {
+                    state.players.forEach(p => {
+                        const row = document.createElement('div');
+                        row.className = 'battle-player-row';
+                        row.innerHTML = `
+                            <div class="battle-player-left">
+                                <div class="battle-mini-face" style="background:${p.color};"></div>
+                                <div>
+                                    <div class="battle-player-name">${p.name}${p.is_me ? ' (Вы)' : ''}</div>
+                                    <div class="battle-player-bet">${p.bet} ⭐</div>
+                                </div>
+                            </div>
+                            <div class="battle-player-pct">${p.percent}%</div>
+                        `;
+                        battlePlayersList.appendChild(row);
+                    });
+                }
+            }
+
+            if (state.phase === 'waiting' && battleLastPhase !== 'waiting') {
+                battleFlyer.style.display = 'none';
+                battleAnimatedRound = null;
+            }
+
+            if (state.phase === 'animating' && state.winner_id) {
+                if (battleAnimatedRound !== state.round_id) {
+                    battleAnimatedRound = state.round_id;
+                    startBattleBallAnimation(state);
+                }
+            } else if (state.phase === 'waiting') {
+                if (battleAnimFrame) {
+                    cancelAnimationFrame(battleAnimFrame);
+                    battleAnimFrame = null;
+                }
+            }
+
+            battleLastPhase = state.phase;
+        }
+
+        function startBattleBallAnimation(state) {
+            if (battleAnimFrame) cancelAnimationFrame(battleAnimFrame);
+
+            const winnerIdx = state.players.findIndex(p => p.user_id === state.winner_id);
+            if (winnerIdx === -1) return;
+
+            const zones = battleZonesEl.querySelectorAll('.battle-zone');
+            const winnerZone = zones[winnerIdx];
+            if (!winnerZone) return;
+
+            const arenaW = battleArena.clientWidth;
+            const arenaH = battleArena.clientHeight;
+
+            const zoneRect = winnerZone.getBoundingClientRect();
+            const arenaRect = battleArena.getBoundingClientRect();
+
+            const flyerSize = 34;
+            const targetX = (zoneRect.left - arenaRect.left) + (zoneRect.width / 2) - (flyerSize / 2);
+            const targetY = (zoneRect.top - arenaRect.top) + (zoneRect.height / 2) - (flyerSize / 2);
+
+            battleFlyer.style.display = 'block';
+            battleFlyer.style.left = `${arenaW / 2 - flyerSize / 2}px`;
+            battleFlyer.style.top = `${arenaH / 2 - flyerSize / 2}px`;
+
+            const durationMs = Math.max(600, (state.anim_left || 5) * 1000);
+            const startTime = performance.now();
+
+            function step(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(1, elapsed / durationMs);
+
+                if (progress < 0.72) {
+                    const t = progress / 0.72;
+                    const cycles = 3;
+                    const angle = t * Math.PI * cycles * 2;
+                    const xCenter = arenaW / 2 - flyerSize / 2;
+                    const yCenter = arenaH / 2 - flyerSize / 2;
+                    const radiusX = (arenaW / 2) - 40;
+                    const radiusY = (arenaH / 2) - 45;
+                    const x = xCenter + Math.cos(angle) * radiusX * (0.75 + 0.25 * Math.sin(t * 15));
+                    const y = yCenter + Math.sin(angle * 1.3) * radiusY * 0.7;
+                    battleFlyer.style.left = `${Math.max(4, Math.min(arenaW - flyerSize - 4, x))}px`;
+                    battleFlyer.style.top = `${Math.max(4, Math.min(arenaH - flyerSize - 4, y))}px`;
+                    battleFlyer.style.transform = `scale(${1 + Math.sin(now / 80) * 0.08})`;
+                } else {
+                    const t = (progress - 0.72) / 0.28;
+                    const curX = parseFloat(battleFlyer.style.left) || targetX;
+                    const curY = parseFloat(battleFlyer.style.top) || targetY;
+                    const x = curX + (targetX - curX) * t;
+                    const y = curY + (targetY - curY) * t;
+                    battleFlyer.style.left = `${x}px`;
+                    battleFlyer.style.top = `${y}px`;
+                    battleFlyer.style.transform = `scale(${1 + t * 0.25})`;
+                }
+
+                if (progress < 1) {
+                    battleAnimFrame = requestAnimationFrame(step);
+                } else {
+                    battleFlyer.style.left = `${targetX}px`;
+                    battleFlyer.style.top = `${targetY}px`;
+                    battleFlyer.style.transform = `scale(1.2)`;
+                }
+            }
+
+            battleAnimFrame = requestAnimationFrame(step);
+        }
+
+        async function placeBattleBet() {
+            if (battleBetBtn.disabled) return;
+            const bet = parseInt(battleBetInput.value) || 1;
+            if (bet < 1 || bet > 5000) { showToast("Ставка от 1 до 5000 ⭐", false); return; }
+            if (bet > currentBalance) { showToast("Недостаточно звезд!", false); return; }
+
+            battleBetBtn.disabled = true;
+            try {
+                const response = await fetch(`${BASE_URL}/battle/bet`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: userId, bet: bet, name: userName })
+                });
+                const data = await response.json();
+                if (data.balance !== undefined) {
+                    currentBalance = data.balance;
+                    battleBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
+                    menuBalance.innerHTML = `${currentBalance} ⭐`;
+                }
+                if (data.state) {
+                    renderBattle(data.state);
+                }
+                if (data.success) {
+                    showToast(data.message || "Ставка принята!", true);
+                } else {
+                    showToast(data.message || "Ошибка ставки", false);
+                }
+            } catch (e) {
+                showToast("Ошибка сервера", false);
+            } finally {
+                battleBetBtn.disabled = false;
+            }
+        }
+
+        async function cancelBattleBet() {
+            if (battleCancelBtn.disabled) return;
+            battleCancelBtn.disabled = true;
+            try {
+                const response = await fetch(`${BASE_URL}/battle/cancel`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: userId })
+                });
+                const data = await response.json();
+                if (data.balance !== undefined) {
+                    currentBalance = data.balance;
+                    battleBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
+                    menuBalance.innerHTML = `${currentBalance} ⭐`;
+                }
+                if (data.state) {
+                    renderBattle(data.state);
+                }
+                showToast(data.message || (data.success ? "Ставка отменена" : "Ошибка"), data.success);
+            } catch (e) {
+                showToast("Ошибка сервера", false);
+            } finally {
+                battleCancelBtn.disabled = false;
+            }
         }
     </script>
 </body>
