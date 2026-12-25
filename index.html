@@ -1550,7 +1550,7 @@
 
     battleFlyer.style.display = 'block';
 
-    const durationMs = Math.max(600, (state.anim_left || 5) * 1000);
+    const durationMs = Math.max(600, (state.anim_left || 10) * 1000);
     const startTime = performance.now();
     let landed = false;
 
@@ -1559,30 +1559,29 @@
         const progress = Math.min(1, elapsed / durationMs);
 
         if (!landed) {
-            // Свободный полёт с отскоками
-            x += vx;
-            y += vy;
+           // Свободный полёт с отскоками
+x += vx;
+y += vy;
 
-            if (x <= 4) { x = 4; vx = Math.abs(vx); }
-            if (x >= maxX) { x = maxX; vx = -Math.abs(vx); }
-            if (y <= 4) { y = 4; vy = Math.abs(vy); }
-            if (y >= maxY) { y = maxY; vy = -Math.abs(vy); }
+if (x <= 4) { x = 4; vx = Math.abs(vx); }
+if (x >= maxX) { x = maxX; vx = -Math.abs(vx); }
+if (y <= 4) { y = 4; vy = Math.abs(vy); }
+if (y >= maxY) { y = maxY; vy = -Math.abs(vy); }
 
-            // Плавное «затухание» ближе к концу (мягкий тормоз)
-            const decelStart = 0.55;
-            if (progress > decelStart) {
-                const t = (progress - decelStart) / (1 - decelStart);
-                // Плавно уменьшаем скорость (ease-out)
-                const speedFactor = 1 - t * t * 0.9;
-                vx *= speedFactor;
-                vy *= speedFactor;
+// Плавное торможение начинается с 55% времени
+const decelStart = 0.55;
+if (progress > decelStart) {
+    const t = (progress - decelStart) / (1 - decelStart);
+    // Плавное затухание скорости (ease-out cubic)
+    const speedFactor = Math.pow(1 - t, 1.5);
+    vx *= speedFactor;
+    vy *= speedFactor;
 
-                // Плавно подмешиваем движение к цели (без резкого включения)
-                const pull = t * t; // плавный старт
-                x += (targetX - x) * pull * 0.12;
-                y += (targetY - y) * pull * 0.12;
-            }
-
+    // Плавное притяжение к точке остановки
+    const pull = t * t * t;
+    x += (targetX - x) * pull * 0.14;
+    y += (targetY - y) * pull * 0.14;
+}
             battleFlyer.style.left = `${x}px`;
             battleFlyer.style.top = `${y}px`;
             const rot = (now / 12) % 360;
