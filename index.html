@@ -1517,7 +1517,7 @@
             battleLastPhase = state.phase;
         }
 
-        function startBattleBallAnimation(state) {
+       function startBattleBallAnimation(state) {
     if (battleAnimFrame) cancelAnimationFrame(battleAnimFrame);
 
     const winnerIdx = state.players.findIndex(p => p.user_id === state.winner_id);
@@ -1533,21 +1533,20 @@
     const maxX = arenaW - flyerSize - 6;
     const maxY = arenaH - flyerSize - 6;
 
-    // Случайная точка внутри зоны победителя (не строго центр)
+    // Случайная точка в зоне победителя (не обязательно центр)
     const zoneRect = winnerZone.getBoundingClientRect();
     const arenaRect = battleArena.getBoundingClientRect();
     const zoneLeft = zoneRect.left - arenaRect.left;
     const zoneWidth = zoneRect.width;
-    const padX = Math.min(14, zoneWidth * 0.2);
+    const padX = Math.min(14, zoneWidth * 0.25);
     const targetX = zoneLeft + padX + Math.random() * Math.max(1, zoneWidth - padX * 2 - flyerSize);
     const targetY = 20 + Math.random() * Math.max(1, arenaH - 60);
 
-    // Старт из центра
+    // Старт
     let x = arenaW / 2 - flyerSize / 2;
     let y = arenaH / 2 - flyerSize / 2;
-    // Случайные скорости (как в Gifomania — отскоки)
-    let vx = (Math.random() < 0.5 ? -1 : 1) * (3.2 + Math.random() * 2.2);
-    let vy = (Math.random() < 0.5 ? -1 : 1) * (2.8 + Math.random() * 2.0);
+    let vx = (Math.random() < 0.5 ? -1 : 1) * (3.0 + Math.random() * 2.0);
+    let vy = (Math.random() < 0.5 ? -1 : 1) * (2.5 + Math.random() * 1.8);
 
     battleFlyer.style.display = 'block';
 
@@ -1560,7 +1559,7 @@
         const progress = Math.min(1, elapsed / durationMs);
 
         if (!landed) {
-            // Свободный полёт с отскоками от стен
+            // Свободный полёт с отскоками
             x += vx;
             y += vy;
 
@@ -1569,26 +1568,30 @@
             if (y <= 4) { y = 4; vy = Math.abs(vy); }
             if (y >= maxY) { y = maxY; vy = -Math.abs(vy); }
 
-            // К концу времени — плавно тянем к случайной точке в зоне победителя
-            if (progress > 0.78) {
-                const t = (progress - 0.78) / 0.22;
-                const ease = t * t * (3 - 2 * t); // smoothstep
-                x = x + (targetX - x) * ease * 0.35;
-                y = y + (targetY - y) * ease * 0.35;
-                vx *= 0.96;
-                vy *= 0.96;
+            // Плавное «затухание» ближе к концу (мягкий тормоз)
+            const decelStart = 0.55;
+            if (progress > decelStart) {
+                const t = (progress - decelStart) / (1 - decelStart);
+                // Плавно уменьшаем скорость (ease-out)
+                const speedFactor = 1 - t * t * 0.9;
+                vx *= speedFactor;
+                vy *= speedFactor;
+
+                // Плавно подмешиваем движение к цели (без резкого включения)
+                const pull = t * t; // плавный старт
+                x += (targetX - x) * pull * 0.12;
+                y += (targetY - y) * pull * 0.12;
             }
 
             battleFlyer.style.left = `${x}px`;
             battleFlyer.style.top = `${y}px`;
-            // Легкое вращение и пульсация
             const rot = (now / 12) % 360;
             const pulse = 1 + Math.sin(now / 90) * 0.06;
             battleFlyer.style.transform = `rotate(${rot}deg) scale(${pulse})`;
         } else {
-            // Финальный доводчик — точно в точку остановки
-            x += (targetX - x) * 0.22;
-            y += (targetY - y) * 0.22;
+            // Мягкая доводка к точке остановки
+            x += (targetX - x) * 0.25;
+            y += (targetY - y) * 0.25;
             battleFlyer.style.left = `${x}px`;
             battleFlyer.style.top = `${y}px`;
             const scale = 1.15 + Math.sin(now / 120) * 0.05;
@@ -1599,7 +1602,6 @@
             battleAnimFrame = requestAnimationFrame(step);
         } else if (!landed) {
             landed = true;
-            // Финальная подсветка зоны победителя
             winnerZone.classList.add('winner-zone');
             const face = winnerZone.querySelector('.battle-face');
             if (face) face.classList.add('shadow-fx');
@@ -1609,7 +1611,6 @@
 
     battleAnimFrame = requestAnimationFrame(step);
 }
-
         async function placeBattleBet() {
             if (battleBetBtn.disabled) return;
             const bet = parseInt(battleBetInput.value) || 1;
