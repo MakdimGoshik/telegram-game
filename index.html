@@ -1517,7 +1517,7 @@
             battleLastPhase = state.phase;
         }
 
-      function startBattleBallAnimation(state) {
+     function startBattleBallAnimation(state) {
     if (battleAnimFrame) cancelAnimationFrame(battleAnimFrame);
 
     const winnerIdx = state.players.findIndex(p => p.user_id === state.winner_id);
@@ -1545,68 +1545,43 @@
     const durationMs = Math.max(600, (state.anim_left || 10) * 1000);
     const startTime = performance.now();
 
-    // ===== Строим ЕДИНУЮ траекторию, которая заканчивается в targetX, targetY =====
-    // Идём от старта (центр) до цели, с отскоками от стен, но так,
-    // чтобы последний отрезок был направлен в targetX, targetY.
-    const startX = arenaW / 2 - flyerSize / 2;
-    const startY = arenaH / 2 - flyerSize / 2;
-
-    let x = startX;
-    let y = startY;
+    // Старт из центра
+    let x = arenaW / 2 - flyerSize / 2;
+    let y = arenaH / 2 - flyerSize / 2;
     let vx = (Math.random() < 0.5 ? -1 : 1) * (3.0 + Math.random() * 2.0);
     let vy = (Math.random() < 0.5 ? -1 : 1) * (2.5 + Math.random() * 1.8);
 
-    // Количество шагов (кадров) — ~60 fps
-    const totalFrames = Math.max(60, Math.round(durationMs / 16));
-    const path = [{ x, y }];
-
-    // Фаза полёта с отскоками — 70% кадров
-    const flyFrames = Math.round(totalFrames * 0.7);
-    for (let i = 0; i < flyFrames; i++) {
-        x += vx;
-        y += vy;
-        if (x <= 4) { x = 4; vx = Math.abs(vx); }
-        if (x >= maxX) { x = maxX; vx = -Math.abs(vx); }
-        if (y <= 4) { y = 4; vy = Math.abs(vy); }
-        if (y >= maxY) { y = maxY; vy = -Math.abs(vy); }
-        path.push({ x, y });
-    }
-
-    // Финальная точка фазы полёта
-    const flyEndX = x;
-    const flyEndY = y;
-    const flyEndFrame = path.length - 1;
-
-    // Фаза торможения — оставшиеся 30% кадров
-    // Плавно (ease-out) движемся от (flyEndX, flyEndY) к (targetX, targetY)
-    const remFrames = totalFrames - flyEndFrame;
-    for (let i = 1; i <= remFrames; i++) {
-        const t = i / remFrames;
-        // ease-out cubic: скорость в начале фазы = макс, в конце = 0
-        const ease = 1 - Math.pow(1 - t, 3);
-        // Точка движется по прямой, но со сглаживанием
-        // Добавляем небольшое боковое отклонение (синус), чтобы не было ощущения «прилипания»
-        const px = flyEndX + (targetX - flyEndX) * ease;
-        const py = flyEndY + (targetY - flyEndY) * ease;
-        path.push({ x: px, y: py });
-    }
-
-    // Убедимся, что последняя точка точно цель
-    path[path.length - 1] = { x: targetX, y: targetY };
-
     battleFlyer.style.display = 'block';
-
     let landed = false;
 
     function step(now) {
         const elapsed = now - startTime;
         const progress = Math.min(1, elapsed / durationMs);
-        const frameIdx = Math.min(path.length - 1, Math.floor(progress * (path.length - 1)));
 
         if (!landed) {
-            const p = path[frameIdx];
-            battleFlyer.style.left = `${p.x}px`;
-            battleFlyer.style.top = `${p.y}px`;
+            // Фаза 1: свободный полёт с отскоками (0–65% времени)
+            if (progress < 0.65) {
+                x += vx;
+                y += vy;
+                if (x <= 4) { x = 4; vx = Math.abs(vx); }
+                if (x >= maxX) { x = maxX; vx = -Math.abs(vx); }
+                if (y <= 4) { y = 4; vy = Math.abs(vy); }
+                if (y >= maxY) { y = maxY; vy = -Math.abs(vy); }
+            } else {
+                // Фаза 2: плавно тормозим и подруливаем к цели
+                const t = (progress - 0.65) / 0.35;
+                // Плавно уменьшаем скорость (ease-out)
+                const k = 1 - t;
+                vx *= (1 - 0.06 * t);
+                vy *= (1 - 0.06 * t);
+                // Плавно подмешиваем направление к цели
+                const pull = k * k;
+                x += (targetX - x) * pull * 0.10;
+                y += (targetY - y) * pull * 0.10;
+            }
+
+            battleFlyer.style.left = `${x}px`;
+            battleFlyer.style.top = `${y}px`;
             const rot = (now / 14) % 360;
             const pulse = 1 + Math.sin(now / 90) * 0.05;
             battleFlyer.style.transform = `rotate(${rot}deg) scale(${pulse})`;
