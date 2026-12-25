@@ -1533,7 +1533,7 @@
     const maxX = arenaW - flyerSize - 6;
     const maxY = arenaH - flyerSize - 6;
 
-    // Случайная точка в зоне победителя
+    // Случайная точка в зоне победителя (не обязательно центр)
     const zoneRect = winnerZone.getBoundingClientRect();
     const arenaRect = battleArena.getBoundingClientRect();
     const zoneLeft = zoneRect.left - arenaRect.left;
@@ -1545,7 +1545,7 @@
     const durationMs = Math.max(600, (state.anim_left || 10) * 1000);
     const startTime = performance.now();
 
-    // Старт из центра
+    // Старт из центра, начальная скорость
     let x = arenaW / 2 - flyerSize / 2;
     let y = arenaH / 2 - flyerSize / 2;
     let vx = (Math.random() < 0.5 ? -1 : 1) * (3.0 + Math.random() * 2.0);
@@ -1559,25 +1559,39 @@
         const progress = Math.min(1, elapsed / durationMs);
 
         if (!landed) {
-            // Фаза 1: свободный полёт с отскоками (0–65% времени)
-            if (progress < 0.65) {
-                x += vx;
-                y += vy;
-                if (x <= 4) { x = 4; vx = Math.abs(vx); }
-                if (x >= maxX) { x = maxX; vx = -Math.abs(vx); }
-                if (y <= 4) { y = 4; vy = Math.abs(vy); }
-                if (y >= maxY) { y = maxY; vy = -Math.abs(vy); }
-            } else {
-                // Фаза 2: плавно тормозим и подруливаем к цели
-                const t = (progress - 0.65) / 0.35;
-                // Плавно уменьшаем скорость (ease-out)
-                const k = 1 - t;
-                vx *= (1 - 0.06 * t);
-                vy *= (1 - 0.06 * t);
-                // Плавно подмешиваем направление к цели
-                const pull = k * k;
-                x += (targetX - x) * pull * 0.10;
-                y += (targetY - y) * pull * 0.10;
+            // Коэффициент «силы» притяжения к цели:
+            // 0 в начале (свободный полёт), растёт к концу (плавное торможение)
+            const pullStart = 0.35; // с какого момента начинать притяжение
+            let pull = 0;
+            if (progress > pullStart) {
+                const t = (progress - pullStart) / (1 - pullStart);
+                pull = t * t; // плавное нарастание
+            }
+
+            // Ускорение к цели (постепенное, не резкое)
+            const accel = 0.15 * pull;
+            vx += (targetX - x) * accel * 0.01;
+            vy += (targetY - y) * accel * 0.01;
+
+            // Торможение скорости (drag) — плавно уменьшает скорость
+            const drag = 0.98 - 0.04 * pull;
+            vx *= drag;
+            vy *= drag;
+
+            // Движение
+            x += vx;
+            y += vy;
+
+            // Отскоки от стен
+            if (x <= 4) { x = 4; vx = Math.abs(vx); }
+            if (x >= maxX) { x = maxX; vx = -Math.abs(vx); }
+            if (y <= 4) { y = 4; vy = Math.abs(vy); }
+            if (y >= maxY) { y = maxY; vy = -Math.abs(vy); }
+
+            // Если почти остановился — фиксируем в текущей позиции (в зоне победителя)
+            if (pull > 0.95 && Math.abs(vx) < 0.2 && Math.abs(vy) < 0.2) {
+                x = targetX;
+                y = targetY;
             }
 
             battleFlyer.style.left = `${x}px`;
@@ -1603,6 +1617,8 @@
         }
     }
 
+    battleAnimFrame = requestAnimationFrame(step);
+}
     battleAnimFrame = requestAnimationFrame(step);
 }
         async function placeBattleBet() {
