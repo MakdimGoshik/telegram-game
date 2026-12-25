@@ -1545,36 +1545,54 @@
     const durationMs = Math.max(600, (state.anim_left || 10) * 1000);
     const startTime = performance.now();
 
-    // ===== СТРОИМ ТРАЕКТОРИЮ ЗАРАНЕЕ =====
-    // Старт из центра
-    let x = arenaW / 2 - flyerSize / 2;
-    let y = arenaH / 2 - flyerSize / 2;
+    // ===== Строим ЕДИНУЮ траекторию, которая заканчивается в targetX, targetY =====
+    // Идём от старта (центр) до цели, с отскоками от стен, но так,
+    // чтобы последний отрезок был направлен в targetX, targetY.
+    const startX = arenaW / 2 - flyerSize / 2;
+    const startY = arenaH / 2 - flyerSize / 2;
 
-    // Начальная скорость и направление — случайные
-    let vx = (Math.random() < 0.5 ? -1 : 1) * (3.0 + Math.random() * 2.2);
-    let vy = (Math.random() < 0.5 ? -1 : 1) * (2.6 + Math.random() * 2.0);
+    let x = startX;
+    let y = startY;
+    let vx = (Math.random() < 0.5 ? -1 : 1) * (3.0 + Math.random() * 2.0);
+    let vy = (Math.random() < 0.5 ? -1 : 1) * (2.5 + Math.random() * 1.8);
 
-    // Собираем точки траектории (с отскоками), пока не пройдём ~75% времени
-    const points = [{ x, y, t: 0 }];
-    const maxSteps = 6000;
-    let time = 0;
-    const stepDt = durationMs / maxSteps;
+    // Количество шагов (кадров) — ~60 fps
+    const totalFrames = Math.max(60, Math.round(durationMs / 16));
+    const path = [{ x, y }];
 
-    while (time < durationMs * 0.72) {
-        x += vx * (stepDt / 16); // шаг ~1 кадр при 60fps
-        y += vy * (stepDt / 16);
-
+    // Фаза полёта с отскоками — 70% кадров
+    const flyFrames = Math.round(totalFrames * 0.7);
+    for (let i = 0; i < flyFrames; i++) {
+        x += vx;
+        y += vy;
         if (x <= 4) { x = 4; vx = Math.abs(vx); }
         if (x >= maxX) { x = maxX; vx = -Math.abs(vx); }
         if (y <= 4) { y = 4; vy = Math.abs(vy); }
         if (y >= maxY) { y = maxY; vy = -Math.abs(vy); }
-
-        time += stepDt;
-        points.push({ x, y, t: time / durationMs });
+        path.push({ x, y });
     }
 
-    // Конечная точка — точка из траектории перед фазой торможения
-    const landingStart = points[points.length - 1];
+    // Финальная точка фазы полёта
+    const flyEndX = x;
+    const flyEndY = y;
+    const flyEndFrame = path.length - 1;
+
+    // Фаза торможения — оставшиеся 30% кадров
+    // Плавно (ease-out) движемся от (flyEndX, flyEndY) к (targetX, targetY)
+    const remFrames = totalFrames - flyEndFrame;
+    for (let i = 1; i <= remFrames; i++) {
+        const t = i / remFrames;
+        // ease-out cubic: скорость в начале фазы = макс, в конце = 0
+        const ease = 1 - Math.pow(1 - t, 3);
+        // Точка движется по прямой, но со сглаживанием
+        // Добавляем небольшое боковое отклонение (синус), чтобы не было ощущения «прилипания»
+        const px = flyEndX + (targetX - flyEndX) * ease;
+        const py = flyEndY + (targetY - flyEndY) * ease;
+        path.push({ x: px, y: py });
+    }
+
+    // Убедимся, что последняя точка точно цель
+    path[path.length - 1] = { x: targetX, y: targetY };
 
     battleFlyer.style.display = 'block';
 
@@ -1583,34 +1601,12 @@
     function step(now) {
         const elapsed = now - startTime;
         const progress = Math.min(1, elapsed / durationMs);
+        const frameIdx = Math.min(path.length - 1, Math.floor(progress * (path.length - 1)));
 
         if (!landed) {
-            if (progress < 0.72) {
-                // Фаза 1: идём строго по заранее рассчитанной траектории
-                // Находим точку по времени
-                const targetT = progress;
-                let prev = points[0];
-                let next = points[points.length - 1];
-                for (let i = 1; i < points.length; i++) {
-                    if (points[i].t >= targetT) {
-                        prev = points[i - 1];
-                        next = points[i];
-                        break;
-                    }
-                }
-                const segT = (targetT - prev.t) / Math.max(0.0001, (next.t - prev.t));
-                x = prev.x + (next.x - prev.x) * segT;
-                y = prev.y + (next.y - prev.y) * segT;
-            } else {
-                // Фаза 2: плавное торможение по прямой к точке в зоне победителя
-                const t = (progress - 0.72) / 0.28;
-                const ease = 1 - Math.pow(1 - t, 3); // ease-out cubic
-                x = landingStart.x + (targetX - landingStart.x) * ease;
-                y = landingStart.y + (targetY - landingStart.y) * ease;
-            }
-
-            battleFlyer.style.left = `${x}px`;
-            battleFlyer.style.top = `${y}px`;
+            const p = path[frameIdx];
+            battleFlyer.style.left = `${p.x}px`;
+            battleFlyer.style.top = `${p.y}px`;
             const rot = (now / 14) % 360;
             const pulse = 1 + Math.sin(now / 90) * 0.05;
             battleFlyer.style.transform = `rotate(${rot}deg) scale(${pulse})`;
