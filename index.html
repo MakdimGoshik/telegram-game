@@ -1503,9 +1503,10 @@
             }
 
             if (state.phase === 'animating' && state.winner_id) {
-                if (battleAnimatedRound !== state.round_id) {
-                    battleAnimatedRound = state.round_id;
-                    startBattleBallAnimation(state);
+                if ((state.phase === 'animating' || state.phase === 'finished') && state.winner_id) {
+                   battleAnimatedRound = state.round_id;
+                   const animLeft = state.phase === 'finished' ? 1.5 : (state.anim_left || 10);
+                   startBattleBallAnimation({ ...state, anim_left: animLeft });
                 }
             } else if (state.phase === 'waiting') {
                 if (battleAnimFrame) {
