@@ -1518,71 +1518,97 @@
         }
 
         function startBattleBallAnimation(state) {
-            if (battleAnimFrame) cancelAnimationFrame(battleAnimFrame);
+    if (battleAnimFrame) cancelAnimationFrame(battleAnimFrame);
 
-            const winnerIdx = state.players.findIndex(p => p.user_id === state.winner_id);
-            if (winnerIdx === -1) return;
+    const winnerIdx = state.players.findIndex(p => p.user_id === state.winner_id);
+    if (winnerIdx === -1) return;
 
-            const zones = battleZonesEl.querySelectorAll('.battle-zone');
-            const winnerZone = zones[winnerIdx];
-            if (!winnerZone) return;
+    const zones = battleZonesEl.querySelectorAll('.battle-zone');
+    const winnerZone = zones[winnerIdx];
+    if (!winnerZone) return;
 
-            const arenaW = battleArena.clientWidth;
-            const arenaH = battleArena.clientHeight;
+    const arenaW = battleArena.clientWidth;
+    const arenaH = battleArena.clientHeight;
+    const flyerSize = 34;
+    const maxX = arenaW - flyerSize - 6;
+    const maxY = arenaH - flyerSize - 6;
 
-            const zoneRect = winnerZone.getBoundingClientRect();
-            const arenaRect = battleArena.getBoundingClientRect();
+    // Случайная точка внутри зоны победителя (не строго центр)
+    const zoneRect = winnerZone.getBoundingClientRect();
+    const arenaRect = battleArena.getBoundingClientRect();
+    const zoneLeft = zoneRect.left - arenaRect.left;
+    const zoneWidth = zoneRect.width;
+    const padX = Math.min(14, zoneWidth * 0.2);
+    const targetX = zoneLeft + padX + Math.random() * Math.max(1, zoneWidth - padX * 2 - flyerSize);
+    const targetY = 20 + Math.random() * Math.max(1, arenaH - 60);
 
-            const flyerSize = 34;
-            const targetX = (zoneRect.left - arenaRect.left) + (zoneRect.width / 2) - (flyerSize / 2);
-            const targetY = (zoneRect.top - arenaRect.top) + (zoneRect.height / 2) - (flyerSize / 2);
+    // Старт из центра
+    let x = arenaW / 2 - flyerSize / 2;
+    let y = arenaH / 2 - flyerSize / 2;
+    // Случайные скорости (как в Gifomania — отскоки)
+    let vx = (Math.random() < 0.5 ? -1 : 1) * (3.2 + Math.random() * 2.2);
+    let vy = (Math.random() < 0.5 ? -1 : 1) * (2.8 + Math.random() * 2.0);
 
-            battleFlyer.style.display = 'block';
-            battleFlyer.style.left = `${arenaW / 2 - flyerSize / 2}px`;
-            battleFlyer.style.top = `${arenaH / 2 - flyerSize / 2}px`;
+    battleFlyer.style.display = 'block';
 
-            const durationMs = Math.max(600, (state.anim_left || 5) * 1000);
-            const startTime = performance.now();
+    const durationMs = Math.max(600, (state.anim_left || 5) * 1000);
+    const startTime = performance.now();
+    let landed = false;
 
-            function step(now) {
-                const elapsed = now - startTime;
-                const progress = Math.min(1, elapsed / durationMs);
+    function step(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / durationMs);
 
-                if (progress < 0.72) {
-                    const t = progress / 0.72;
-                    const cycles = 3;
-                    const angle = t * Math.PI * cycles * 2;
-                    const xCenter = arenaW / 2 - flyerSize / 2;
-                    const yCenter = arenaH / 2 - flyerSize / 2;
-                    const radiusX = (arenaW / 2) - 40;
-                    const radiusY = (arenaH / 2) - 45;
-                    const x = xCenter + Math.cos(angle) * radiusX * (0.75 + 0.25 * Math.sin(t * 15));
-                    const y = yCenter + Math.sin(angle * 1.3) * radiusY * 0.7;
-                    battleFlyer.style.left = `${Math.max(4, Math.min(arenaW - flyerSize - 4, x))}px`;
-                    battleFlyer.style.top = `${Math.max(4, Math.min(arenaH - flyerSize - 4, y))}px`;
-                    battleFlyer.style.transform = `scale(${1 + Math.sin(now / 80) * 0.08})`;
-                } else {
-                    const t = (progress - 0.72) / 0.28;
-                    const curX = parseFloat(battleFlyer.style.left) || targetX;
-                    const curY = parseFloat(battleFlyer.style.top) || targetY;
-                    const x = curX + (targetX - curX) * t;
-                    const y = curY + (targetY - curY) * t;
-                    battleFlyer.style.left = `${x}px`;
-                    battleFlyer.style.top = `${y}px`;
-                    battleFlyer.style.transform = `scale(${1 + t * 0.25})`;
-                }
+        if (!landed) {
+            // Свободный полёт с отскоками от стен
+            x += vx;
+            y += vy;
 
-                if (progress < 1) {
-                    battleAnimFrame = requestAnimationFrame(step);
-                } else {
-                    battleFlyer.style.left = `${targetX}px`;
-                    battleFlyer.style.top = `${targetY}px`;
-                    battleFlyer.style.transform = `scale(1.2)`;
-                }
+            if (x <= 4) { x = 4; vx = Math.abs(vx); }
+            if (x >= maxX) { x = maxX; vx = -Math.abs(vx); }
+            if (y <= 4) { y = 4; vy = Math.abs(vy); }
+            if (y >= maxY) { y = maxY; vy = -Math.abs(vy); }
+
+            // К концу времени — плавно тянем к случайной точке в зоне победителя
+            if (progress > 0.78) {
+                const t = (progress - 0.78) / 0.22;
+                const ease = t * t * (3 - 2 * t); // smoothstep
+                x = x + (targetX - x) * ease * 0.35;
+                y = y + (targetY - y) * ease * 0.35;
+                vx *= 0.96;
+                vy *= 0.96;
             }
 
+            battleFlyer.style.left = `${x}px`;
+            battleFlyer.style.top = `${y}px`;
+            // Легкое вращение и пульсация
+            const rot = (now / 12) % 360;
+            const pulse = 1 + Math.sin(now / 90) * 0.06;
+            battleFlyer.style.transform = `rotate(${rot}deg) scale(${pulse})`;
+        } else {
+            // Финальный доводчик — точно в точку остановки
+            x += (targetX - x) * 0.22;
+            y += (targetY - y) * 0.22;
+            battleFlyer.style.left = `${x}px`;
+            battleFlyer.style.top = `${y}px`;
+            const scale = 1.15 + Math.sin(now / 120) * 0.05;
+            battleFlyer.style.transform = `scale(${scale})`;
+        }
+
+        if (progress < 1) {
+            battleAnimFrame = requestAnimationFrame(step);
+        } else if (!landed) {
+            landed = true;
+            // Финальная подсветка зоны победителя
+            winnerZone.classList.add('winner-zone');
+            const face = winnerZone.querySelector('.battle-face');
+            if (face) face.classList.add('shadow-fx');
             battleAnimFrame = requestAnimationFrame(step);
         }
+    }
+
+    battleAnimFrame = requestAnimationFrame(step);
+}
 
         async function placeBattleBet() {
             if (battleBetBtn.disabled) return;
