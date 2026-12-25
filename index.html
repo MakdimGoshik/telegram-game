@@ -28,27 +28,118 @@
         .snowflake { position: absolute; color: white; font-size: 1.5em; animation: fall 5s linear infinite; opacity: 0.7; }
         @keyframes fall { 0% { transform: translateY(-100px) rotate(0deg); } 100% { transform: translateY(100vh) rotate(360deg); } }
 
-        #menu-screen { width: 100%; max-width: 400px; z-index: 2; padding-bottom: 30px; }
-        .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .logo { font-size: 24px; font-weight: 900; color: var(--gold); }
-        .balance-small { background: rgba(22, 34, 53, 0.8); padding: 8px 15px; border-radius: 20px; border: 1px solid var(--gold); font-weight: 900; font-size: 16px; }
-        .section-title { font-size: 24px; font-weight: 900; margin-bottom: 15px; }
-        .game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        /* ========== МЕНЮ ИГР (КАК RUBUP) ========== */
+        #menu-screen { width: 100%; max-width: 420px; z-index: 2; padding-bottom: 30px; }
+        .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+        .logo { font-size: 26px; font-weight: 900; color: var(--gold); text-shadow: 0 0 14px rgba(252,163,17,0.55); }
+        .balance-small {
+            background: rgba(18, 28, 45, 0.9);
+            padding: 8px 16px; border-radius: 22px;
+            border: 1px solid rgba(255,255,255,0.14);
+            font-weight: 900; font-size: 16px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.15);
+        }
+        .section-title {
+            font-size: 24px; font-weight: 900; margin-bottom: 14px;
+            color: #fff; letter-spacing: 0.3px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+        }
+        .game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
         .game-card {
-            background: linear-gradient(145deg, #1e2a3a, #162235); border-radius: 20px; padding: 20px;
-            display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-            cursor: pointer; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 20px rgba(0,0,0,0.4);
-            transition: transform 0.2s; height: 180px; position: relative; overflow: hidden;
+            position: relative;
+            aspect-ratio: 1 / 1.14;
+            border-radius: 24px;
+            overflow: hidden;
+            cursor: pointer;
+            background: #101827;
+            border: 1.5px solid rgba(255,255,255,0.18);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.25);
+            transition: transform 0.14s ease, box-shadow 0.2s ease;
+            user-select: none;
         }
-        .game-card:active { transform: scale(0.96); }
-        .game-card .icon { font-size: 60px; margin-bottom: 10px; }
-        .game-card .title { font-size: 18px; font-weight: 900; color: var(--text-color); }
+        .game-card:active { transform: scale(0.95); }
+
+        .game-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,0.35) 70%, rgba(4,7,14,0.92) 100%);
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .game-art {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+            pointer-events: none;
+            transition: transform 0.4s ease;
+        }
+        .game-card:active .game-art { transform: scale(1.08); }
+
         .game-card .players {
-            position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.5);
-            padding: 4px 10px; border-radius: 10px; font-size: 10px; color: #00c851;
-            display: flex; align-items: center; gap: 5px;
+            position: absolute;
+            top: 10px; left: 10px;
+            z-index: 5;
+            background: rgba(10, 15, 25, 0.64);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 5px 10px;
+            border-radius: 14px;
+            font-size: 11px;
+            font-weight: 900;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid rgba(255,255,255,0.14);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+            white-space: nowrap;
         }
-        .game-card .players::before { content: ''; width: 8px; height: 8px; background: #00c851; border-radius: 50%; display: inline-block; }
+        .game-card .players::before {
+            content: '';
+            width: 8px; height: 8px;
+            background: #22e565;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px #22e565;
+            flex-shrink: 0;
+        }
+
+        .game-tag {
+            position: absolute;
+            top: 10px; right: 10px;
+            z-index: 5;
+            background: rgba(10, 15, 25, 0.64);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 5px 9px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 900;
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.14);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+        }
+
+        .game-card .title {
+            position: absolute;
+            left: 14px;
+            right: 10px;
+            bottom: 12px;
+            z-index: 5;
+            text-align: left;
+            font-size: 20px;
+            font-weight: 900;
+            color: #ffffff;
+            line-height: 1.1;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.95), 0 0 14px rgba(0,0,0,0.85);
+            letter-spacing: 0.2px;
+        }
 
         #game-screen, #crash-screen, #roulette-screen, #stepluck-screen, #battle-screen {
             display: none; width: 100%; max-width: 320px; z-index: 2;
@@ -106,332 +197,75 @@
         .crash-potential { font-size: 18px; font-weight: 900; color: #00c851; margin-bottom: 10px; text-shadow: 0 0 10px rgba(0,200,81,0.5); }
 
         .roulette-wrapper { position: relative; width: 220px; height: 220px; margin: 0 auto 15px; display: flex; justify-content: center; align-items: center; filter: drop-shadow(0 0 20px rgba(252, 163, 17, 0.4)); }
-        .roulette-wheel {
-            width: 100%; height: 100%;
-            transform-origin: center center;
-            transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
-        }
+        .roulette-wheel { width: 100%; height: 100%; transform-origin: center center; transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99); }
         .roulette-arrow { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 18px solid var(--gold); filter: drop-shadow(0 4px 4px rgba(0,0,0,0.5)); z-index: 10; }
         .roulette-result { font-size: 18px; font-weight: 900; color: var(--gold); margin-bottom: 15px; text-align: center; min-height: 24px; text-shadow: 0 0 10px rgba(252, 163, 17, 0.5); }
         .debug-info { font-size: 10px; color: #55637a; margin-bottom: 8px; text-align: center; min-height: 12px; }
 
         /* ========== STEP LUCK ========== */
-        .step-board {
-            width: 100%; max-width: 320px;
-            background:
-                radial-gradient(circle at 50% 0%, rgba(123,97,255,0.25), transparent 60%),
-                linear-gradient(180deg, #3a4f73 0%, #1c2740 100%);
-            border-radius: 22px; padding: 14px 10px 10px;
-            box-sizing: border-box;
-            margin-bottom: 12px;
-            border: 1px solid rgba(255,255,255,0.12);
-            box-shadow:
-                inset 0 0 50px rgba(0,0,0,0.55),
-                0 14px 30px rgba(0,0,0,0.6);
-            position: relative; overflow: hidden;
-            min-height: 320px;
-        }
-        .step-board::before {
-            content: '';
-            position: absolute; inset: 0;
-            background: radial-gradient(circle at 20% 10%, rgba(255,255,255,0.08), transparent 40%),
-                        radial-gradient(circle at 80% 90%, rgba(252,163,17,0.08), transparent 45%);
-            pointer-events: none;
-        }
-        .step-lanes {
-            display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
-            height: 100%; position: relative; z-index: 2;
-            align-items: end;
-        }
-        .step-lane {
-            position: relative; display: flex; flex-direction: column;
-            align-items: center; justify-content: flex-end; gap: 6px; padding-bottom: 6px;
-            min-height: 280px;
-        }
-        .step-lane:not(:last-child)::after {
-            content: ''; position: absolute; right: -2px; top: 0; bottom: 0;
-            border-right: 2px dashed rgba(255,255,255,0.10);
-        }
+        .step-board { width: 100%; max-width: 320px; background: radial-gradient(circle at 50% 0%, rgba(123,97,255,0.25), transparent 60%), linear-gradient(180deg, #3a4f73 0%, #1c2740 100%); border-radius: 22px; padding: 14px 10px 10px; box-sizing: border-box; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.12); box-shadow: inset 0 0 50px rgba(0,0,0,0.55), 0 14px 30px rgba(0,0,0,0.6); position: relative; overflow: hidden; min-height: 320px; }
+        .step-board::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 20% 10%, rgba(255,255,255,0.08), transparent 40%), radial-gradient(circle at 80% 90%, rgba(252,163,17,0.08), transparent 45%); pointer-events: none; }
+        .step-lanes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; height: 100%; position: relative; z-index: 2; align-items: end; }
+        .step-lane { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding-bottom: 6px; min-height: 280px; }
+        .step-lane:not(:last-child)::after { content: ''; position: absolute; right: -2px; top: 0; bottom: 0; border-right: 2px dashed rgba(255,255,255,0.10); }
         .step-prize { display: flex; flex-direction: column; align-items: center; gap: 3px; }
-        .step-prize-icon {
-            font-size: 26px;
-            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.6));
-        }
-        .step-prize-cost {
-            background: linear-gradient(180deg, rgba(20,28,46,0.95), rgba(10,15,25,0.95));
-            color: #ffd166; font-size: 9px; font-weight: 900;
-            padding: 2px 6px; border-radius: 7px;
-            border: 1px solid rgba(255,209,102,0.45);
-            box-shadow: 0 0 8px rgba(252,163,17,0.15);
-        }
-        .step-sled {
-            width: 46px; height: 46px; border-radius: 14px;
-            background:
-                radial-gradient(circle at 30% 25%, rgba(255,255,255,0.35), transparent 55%),
-                linear-gradient(180deg, #60a5fa 0%, #1d4ed8 100%);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 20px;
-            box-shadow:
-                inset 0 -3px 0 rgba(0,0,0,0.35),
-                inset 0 2px 0 rgba(255,255,255,0.28),
-                0 6px 12px rgba(0,0,0,0.55);
-            border: 1px solid rgba(255,255,255,0.18);
-            transition: opacity .25s, transform .25s, box-shadow .25s, filter .25s;
-            position: relative;
-        }
-        .step-sled::after {
-            content: '';
-            position: absolute; inset: 4px;
-            border-radius: 10px;
-            border: 1px dashed rgba(255,255,255,0.25);
-        }
-        .step-sled.passed {
-            opacity: 0.35;
-            transform: scale(0.94);
-            filter: saturate(0.6);
-        }
-        .step-sled.next {
-            border-color: #fca311;
-            background:
-                radial-gradient(circle at 30% 25%, rgba(255,255,255,0.4), transparent 55%),
-                linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
-            box-shadow:
-                0 0 22px rgba(252,163,17,0.95),
-                inset 0 -3px 0 rgba(0,0,0,0.35),
-                inset 0 2px 0 rgba(255,255,255,0.3);
-            animation: sledPulse 1.1s ease-in-out infinite;
-        }
-        @keyframes sledPulse {
-            0%,100% { transform: scale(1); }
-            50% { transform: scale(1.07); }
-        }
-        .step-sled.crashed {
-            filter: grayscale(1) brightness(0.55);
-            transform: scale(0.92);
-        }
-        .step-mult {
-            background: linear-gradient(180deg, #7b8daa, #3d4c66);
-            color: #fff;
-            font-size: 10px; font-weight: 900;
-            padding: 3px 6px; border-radius: 7px;
-            border: 1px solid rgba(255,255,255,0.18);
-            box-shadow: 0 3px 0 rgba(0,0,0,0.35);
-            transition: all .25s ease;
-        }
-        .step-mult.active {
-            background: linear-gradient(180deg, #ffe07a, #f59e0b);
-            color: #1a2233;
-            box-shadow: 0 0 18px rgba(252,163,17,0.9), 0 3px 0 rgba(0,0,0,0.35);
-            transform: scale(1.12);
-        }
-        .step-racer {
-            position: absolute;
-            bottom: 72px;
-            width: 42px; height: 42px; border-radius: 50%;
-            background: linear-gradient(180deg, #ffe07a, #fca311);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 22px;
-            box-shadow:
-                0 0 18px rgba(252,163,17,0.95),
-                0 6px 12px rgba(0,0,0,0.5),
-                inset 0 2px 0 rgba(255,255,255,0.5);
-            transition: transform .25s ease, bottom .25s ease;
-            z-index: 7; border: 2px solid #fff;
-            animation: racerDrop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        @keyframes racerDrop {
-            0% { transform: translateY(-40px) scale(0.6); opacity: 0; }
-            100% { transform: translateY(0) scale(1); opacity: 1; }
-        }
+        .step-prize-icon { font-size: 26px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.6)); }
+        .step-prize-cost { background: linear-gradient(180deg, rgba(20,28,46,0.95), rgba(10,15,25,0.95)); color: #ffd166; font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 7px; border: 1px solid rgba(255,209,102,0.45); box-shadow: 0 0 8px rgba(252,163,17,0.15); }
+        .step-sled { width: 46px; height: 46px; border-radius: 14px; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.35), transparent 55%), linear-gradient(180deg, #60a5fa 0%, #1d4ed8 100%); display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: inset 0 -3px 0 rgba(0,0,0,0.35), inset 0 2px 0 rgba(255,255,255,0.28), 0 6px 12px rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.18); transition: opacity .25s, transform .25s, box-shadow .25s, filter .25s; position: relative; }
+        .step-sled::after { content: ''; position: absolute; inset: 4px; border-radius: 10px; border: 1px dashed rgba(255,255,255,0.25); }
+        .step-sled.passed { opacity: 0.35; transform: scale(0.94); filter: saturate(0.6); }
+        .step-sled.next { border-color: #fca311; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.4), transparent 55%), linear-gradient(180deg, #fbbf24 0%, #d97706 100%); box-shadow: 0 0 22px rgba(252,163,17,0.95), inset 0 -3px 0 rgba(0,0,0,0.35), inset 0 2px 0 rgba(255,255,255,0.3); animation: sledPulse 1.1s ease-in-out infinite; }
+        @keyframes sledPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+        .step-sled.crashed { filter: grayscale(1) brightness(0.55); transform: scale(0.92); }
+        .step-mult { background: linear-gradient(180deg, #7b8daa, #3d4c66); color: #fff; font-size: 10px; font-weight: 900; padding: 3px 6px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 3px 0 rgba(0,0,0,0.35); transition: all .25s ease; }
+        .step-mult.active { background: linear-gradient(180deg, #ffe07a, #f59e0b); color: #1a2233; box-shadow: 0 0 18px rgba(252,163,17,0.9), 0 3px 0 rgba(0,0,0,0.35); transform: scale(1.12); }
+        .step-racer { position: absolute; bottom: 72px; width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(180deg, #ffe07a, #fca311); display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 0 18px rgba(252,163,17,0.95), 0 6px 12px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.5); transition: transform .25s ease, bottom .25s ease; z-index: 7; border: 2px solid #fff; animation: racerDrop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        @keyframes racerDrop { 0% { transform: translateY(-40px) scale(0.6); opacity: 0; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
         .step-racer.jump { transform: translateY(-14px) scale(1.12); }
         .step-racer.fall { transform: rotate(90deg) translateY(16px); filter: grayscale(1); }
-        .step-status {
-            font-size: 13px; font-weight: 900; text-align: center;
-            margin-bottom: 12px; min-height: 18px; color: #fca311;
-            text-shadow: 0 0 10px rgba(252,163,17,0.45);
-        }
+        .step-status { font-size: 13px; font-weight: 900; text-align: center; margin-bottom: 12px; min-height: 18px; color: #fca311; text-shadow: 0 0 10px rgba(252,163,17,0.45); }
         .step-difficulty { display: flex; gap: 8px; margin-bottom: 14px; width: 100%; }
-        .step-difficulty button {
-            flex: 1;
-            background: rgba(15,23,38,0.85);
-            color: #a9b4c2;
-            border: 1px solid rgba(255,255,255,0.12);
-            padding: 10px 0;
-            border-radius: 12px;
-            font-weight: 900; font-size: 12px;
-            cursor: pointer; transition: .2s;
-            font-family: 'Montserrat', sans-serif;
-            box-shadow: inset 0 -2px 0 rgba(0,0,0,0.3);
-        }
-        .step-difficulty button.active {
-            background: linear-gradient(135deg, #7b61ff, #5b4bff);
-            color: #fff;
-            border-color: #8b7bff;
-            box-shadow: 0 0 16px rgba(123,97,255,0.6), inset 0 -2px 0 rgba(0,0,0,0.25);
-        }
-        .step-actions {
-            display: none; gap: 10px; width: 100%; margin-top: 8px;
-        }
+        .step-difficulty button { flex: 1; background: rgba(15,23,38,0.85); color: #a9b4c2; border: 1px solid rgba(255,255,255,0.12); padding: 10px 0; border-radius: 12px; font-weight: 900; font-size: 12px; cursor: pointer; transition: .2s; font-family: 'Montserrat', sans-serif; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.3); }
+        .step-difficulty button.active { background: linear-gradient(135deg, #7b61ff, #5b4bff); color: #fff; border-color: #8b7bff; box-shadow: 0 0 16px rgba(123,97,255,0.6), inset 0 -2px 0 rgba(0,0,0,0.25); }
+        .step-actions { display: none; gap: 10px; width: 100%; margin-top: 8px; }
         .step-actions.show { display: flex; }
-        .step-actions button {
-            flex: 1; border: none; padding: 16px 0; border-radius: 16px;
-            font-weight: 900; font-size: 14px; cursor: pointer;
-            font-family: 'Montserrat', sans-serif;
-            transition: transform 0.1s, box-shadow 0.2s, filter 0.2s;
-            position: relative;
-            overflow: hidden;
-        }
+        .step-actions button { flex: 1; border: none; padding: 16px 0; border-radius: 16px; font-weight: 900; font-size: 14px; cursor: pointer; font-family: 'Montserrat', sans-serif; transition: transform 0.1s, box-shadow 0.2s, filter 0.2s; position: relative; overflow: hidden; }
         .step-actions button:active { transform: scale(0.95); }
-        .step-actions .btn-step {
-            background: linear-gradient(135deg, #60a5fa, #2563eb);
-            color: #fff;
-            box-shadow: 0 10px 22px rgba(37,99,235,0.55), inset 0 -3px 0 rgba(0,0,0,0.25);
-        }
+        .step-actions .btn-step { background: linear-gradient(135deg, #60a5fa, #2563eb); color: #fff; box-shadow: 0 10px 22px rgba(37,99,235,0.55), inset 0 -3px 0 rgba(0,0,0,0.25); }
         .step-actions .btn-step::before { content: '🚶'; margin-right: 6px; }
-        .step-actions .btn-cash {
-            background: linear-gradient(135deg, #34d399, #059669);
-            color: #fff;
-            box-shadow: 0 10px 22px rgba(5,150,105,0.55), inset 0 -3px 0 rgba(0,0,0,0.25);
-        }
+        .step-actions .btn-cash { background: linear-gradient(135deg, #34d399, #059669); color: #fff; box-shadow: 0 10px 22px rgba(5,150,105,0.55), inset 0 -3px 0 rgba(0,0,0,0.25); }
         .step-actions .btn-cash::before { content: '💰'; margin-right: 6px; }
-        .step-actions button:disabled {
-            opacity: 0.45;
-            cursor: not-allowed;
-            filter: grayscale(0.4);
-            box-shadow: none;
-        }
+        .step-actions button:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.4); box-shadow: none; }
 
         /* ========== ONLINE BATTLE ========== */
-        #battle-screen {
-            max-width: 360px;
-        }
-        .battle-top {
-            width: 100%; display: flex; justify-content: space-between; align-items: center;
-            background: rgba(30, 24, 74, 0.9); border-radius: 16px; padding: 8px 12px;
-            margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.12);
-            font-size: 12px; font-weight: 900; box-sizing: border-box;
-        }
-        .battle-pot-badge {
-            background: linear-gradient(135deg, #7b61ff, #5b4bff);
-            padding: 5px 10px; border-radius: 12px; color: #fff;
-            display: flex; align-items: center; gap: 4px;
-        }
-        .battle-arena {
-            width: 100%; height: 230px; border-radius: 20px;
-            background: #221b52; overflow: hidden; position: relative;
-            display: flex; border: 2px solid rgba(255,255,255,0.12);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-            margin-bottom: 12px; box-sizing: border-box;
-        }
-        #battle-zones {
-            display: flex; width: 100%; height: 100%;
-        }
-        .battle-zone {
-            flex-shrink: 0;
-            position: relative; display: flex;
-            align-items: center; justify-content: center;
-            transition: background 0.3s, width 0.4s ease;
-            border-right: 2px solid rgba(255,255,255,0.2);
-            overflow: hidden; box-sizing: border-box;
-        }
+        #battle-screen { max-width: 360px; }
+        .battle-top { width: 100%; display: flex; justify-content: space-between; align-items: center; background: rgba(30, 24, 74, 0.9); border-radius: 16px; padding: 8px 12px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.12); font-size: 12px; font-weight: 900; box-sizing: border-box; }
+        .battle-pot-badge { background: linear-gradient(135deg, #7b61ff, #5b4bff); padding: 5px 10px; border-radius: 12px; color: #fff; display: flex; align-items: center; gap: 4px; }
+        .battle-arena { width: 100%; height: 230px; border-radius: 20px; background: #221b52; overflow: hidden; position: relative; display: flex; border: 2px solid rgba(255,255,255,0.12); box-shadow: 0 10px 25px rgba(0,0,0,0.5); margin-bottom: 12px; box-sizing: border-box; }
+        #battle-zones { display: flex; width: 100%; height: 100%; }
+        .battle-zone { flex-shrink: 0; position: relative; display: flex; align-items: center; justify-content: center; transition: background 0.3s, width 0.4s ease; border-right: 2px solid rgba(255,255,255,0.2); overflow: hidden; box-sizing: border-box; }
         .battle-zone:last-child { border-right: none; }
-        .battle-zone.winner-zone {
-            animation: zoneWin 0.6s ease-in-out infinite alternate;
-        }
-        @keyframes zoneWin {
-            0% { filter: brightness(1); }
-            100% { filter: brightness(1.4); }
-        }
-        .battle-face {
-            width: 74px; height: 74px; border-radius: 50%;
-            position: relative;
-            border: 3px solid #fff;
-            box-shadow: 0 8px 18px rgba(0,0,0,0.45), inset 0 -6px 0 rgba(0,0,0,0.15);
-            display: flex; align-items: center; justify-content: center;
-            transition: transform 0.3s;
-            flex-shrink: 0;
-        }
-        .battle-face::before {
-            content: '';
-            position: absolute; top: 22px; left: 18px;
-            width: 9px; height: 9px; border-radius: 50%; background: #fff;
-            box-shadow: 28px 0 0 #fff;
-        }
-        .battle-face::after {
-            content: '';
-            position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
-            width: 28px; height: 14px;
-            border-bottom: 4px solid #fff;
-            border-radius: 0 0 20px 20px;
-        }
-        .battle-face.shadow-fx {
-            box-shadow: 0 8px 18px rgba(0,0,0,0.45), inset 0 -6px 0 rgba(0,0,0,0.15), 0 0 25px rgba(252,163,17,0.95);
-        }
-        .battle-flyer {
-            position: absolute; width: 34px; height: 34px; border-radius: 50%;
-            background: radial-gradient(circle at 35% 30%, #fff, #fca311 70%);
-            box-shadow: 0 0 22px #fff, 0 0 35px #fca311;
-            z-index: 10; pointer-events: none;
-            display: none;
-            border: 2px solid #fff; box-sizing: border-box;
-        }
-        .battle-timer-overlay {
-            position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-            background: rgba(11, 19, 31, 0.88); color: #ffd166;
-            padding: 6px 14px; border-radius: 14px;
-            font-weight: 900; font-size: 13px; z-index: 8;
-            border: 1px solid rgba(255,209,102,0.5);
-            display: none; text-align: center; white-space: nowrap;
-        }
-        .battle-waiting-text {
-            position: absolute; inset: 0; display: flex; flex-direction: column;
-            align-items: center; justify-content: center; text-align: center;
-            padding: 20px; color: #d0d6e8; font-weight: 700; font-size: 13px;
-            z-index: 6; pointer-events: none;
-            text-shadow: 0 2px 6px rgba(0,0,0,0.6);
-        }
-        .battle-list-card {
-            width: 100%; background: rgba(45, 38, 110, 0.85);
-            border-radius: 18px; padding: 12px; box-sizing: border-box;
-            margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.1);
-        }
-        .battle-list-header {
-            display: flex; justify-content: space-between;
-            font-size: 12px; color: #b8c0d8; font-weight: 700;
-            margin-bottom: 8px; padding: 0 4px;
-        }
-        .battle-player-row {
-            display: flex; align-items: center; justify-content: space-between;
-            padding: 8px 6px; border-radius: 12px;
-            background: rgba(255,255,255,0.05); margin-bottom: 6px;
-        }
+        .battle-zone.winner-zone { animation: zoneWin 0.6s ease-in-out infinite alternate; }
+        @keyframes zoneWin { 0% { filter: brightness(1); } 100% { filter: brightness(1.4); } }
+        .battle-face { width: 74px; height: 74px; border-radius: 50%; position: relative; border: 3px solid #fff; box-shadow: 0 8px 18px rgba(0,0,0,0.45), inset 0 -6px 0 rgba(0,0,0,0.15); display: flex; align-items: center; justify-content: center; transition: transform 0.3s; flex-shrink: 0; }
+        .battle-face::before { content: ''; position: absolute; top: 22px; left: 18px; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 28px 0 0 #fff; }
+        .battle-face::after { content: ''; position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); width: 28px; height: 14px; border-bottom: 4px solid #fff; border-radius: 0 0 20px 20px; }
+        .battle-face.shadow-fx { box-shadow: 0 8px 18px rgba(0,0,0,0.45), inset 0 -6px 0 rgba(0,0,0,0.15), 0 0 25px rgba(252,163,17,0.95); }
+        .battle-flyer { position: absolute; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #fca311 70%); box-shadow: 0 0 22px #fff, 0 0 35px #fca311; z-index: 10; pointer-events: none; display: none; border: 2px solid #fff; box-sizing: border-box; }
+        .battle-timer-overlay { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(11, 19, 31, 0.88); color: #ffd166; padding: 6px 14px; border-radius: 14px; font-weight: 900; font-size: 13px; z-index: 8; border: 1px solid rgba(255,209,102,0.5); display: none; text-align: center; white-space: nowrap; }
+        .battle-waiting-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; color: #d0d6e8; font-weight: 700; font-size: 13px; z-index: 6; pointer-events: none; text-shadow: 0 2px 6px rgba(0,0,0,0.6); }
+        .battle-list-card { width: 100%; background: rgba(45, 38, 110, 0.85); border-radius: 18px; padding: 12px; box-sizing: border-box; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.1); }
+        .battle-list-header { display: flex; justify-content: space-between; font-size: 12px; color: #b8c0d8; font-weight: 700; margin-bottom: 8px; padding: 0 4px; }
+        .battle-player-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 6px; border-radius: 12px; background: rgba(255,255,255,0.05); margin-bottom: 6px; }
         .battle-player-row:last-child { margin-bottom: 0; }
-        .battle-player-left {
-            display: flex; align-items: center; gap: 10px;
-        }
-        .battle-mini-face {
-            width: 36px; height: 36px; border-radius: 50%;
-            position: relative; border: 2px solid #fff;
-            flex-shrink: 0;
-        }
-        .battle-mini-face::before {
-            content: ''; position: absolute; top: 10px; left: 8px;
-            width: 5px; height: 5px; border-radius: 50%; background: #fff;
-            box-shadow: 14px 0 0 #fff;
-        }
-        .battle-mini-face::after {
-            content: ''; position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
-            width: 14px; height: 7px; border-bottom: 2px solid #fff;
-            border-radius: 0 0 10px 10px;
-        }
+        .battle-player-left { display: flex; align-items: center; gap: 10px; }
+        .battle-mini-face { width: 36px; height: 36px; border-radius: 50%; position: relative; border: 2px solid #fff; flex-shrink: 0; }
+        .battle-mini-face::before { content: ''; position: absolute; top: 10px; left: 8px; width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 14px 0 0 #fff; }
+        .battle-mini-face::after { content: ''; position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 14px; height: 7px; border-bottom: 2px solid #fff; border-radius: 0 0 10px 10px; }
         .battle-player-name { font-size: 13px; font-weight: 900; color: #fff; }
         .battle-player-bet { font-size: 14px; font-weight: 900; color: #ffd166; }
         .battle-player-pct { font-size: 11px; color: #b8c0d8; font-weight: 700; }
-        .battle-result-banner {
-            font-size: 14px; font-weight: 900; color: #ffd166;
-            text-align: center; min-height: 20px; margin-bottom: 8px;
-            text-shadow: 0 0 10px rgba(252,163,17,0.6);
-        }
+        .battle-result-banner { font-size: 14px; font-weight: 900; color: #ffd166; text-align: center; min-height: 20px; margin-bottom: 8px; text-shadow: 0 0 10px rgba(252,163,17,0.6); }
     </style>
 </head>
 <body>
@@ -444,31 +278,38 @@
         </div>
         <div class="section-title">Игры</div>
         <div class="game-grid">
+
             <div class="game-card" onclick="openGame()">
+                <img class="game-art" src="img/upgrade.jpg" alt="Апгрейд">
                 <div class="players" id="online-count">... играют</div>
-                <div class="icon">🏆</div>
                 <div class="title">Апгрейд</div>
             </div>
+
             <div class="game-card" onclick="openCrash()">
+                <img class="game-art" src="img/crash.jpg" alt="Краш">
                 <div class="players" id="crash-online-count">... играют</div>
-                <div class="icon">🚀</div>
                 <div class="title">Краш</div>
             </div>
+
             <div class="game-card" onclick="openRoulette()">
+                <img class="game-art" src="img/roulette.jpg" alt="Roult Win">
                 <div class="players" id="roulette-online-count">... играют</div>
-                <div class="icon">🎰</div>
                 <div class="title">Roult Win</div>
             </div>
+
             <div class="game-card" onclick="openStepLuck()">
+                <img class="game-art" src="img/step.jpg" alt="Step Luck">
                 <div class="players" id="stepluck-online-count">... играют</div>
-                <div class="icon">🎁</div>
                 <div class="title">Step Luck</div>
             </div>
+
             <div class="game-card" onclick="openBattle()">
+                <img class="game-art" src="img/battle.jpg" alt="Online Battle">
                 <div class="players" id="battle-online-count">... играют</div>
-                <div class="icon">⚔️</div>
+                <div class="game-tag">PvP</div>
                 <div class="title">Online Battle</div>
             </div>
+
         </div>
     </div>
 
