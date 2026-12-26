@@ -1644,7 +1644,7 @@ function startBattleBallAnimation(state) {
             winnerZone.classList.add('winner-zone');
             const face = winnerZone.querySelector('.battle-face');
             if (face) face.classList.add('shadow-fx');
-            battleAnimFrame = requestAnimationFrame(step);
+            battleAnimFrame = null;
         }
     }
 
