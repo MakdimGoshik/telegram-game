@@ -1542,11 +1542,16 @@ function startBattleBallAnimation(state) {
     if (battleAnimFrame) cancelAnimationFrame(battleAnimFrame);
 
     const winnerIdx = state.players.findIndex(p => p.user_id === state.winner_id);
-    if (winnerIdx === -1) return;
-
+    if (winnerIdx === -1) {
+    document.getElementById('battle-result-banner').innerText = `EXIT1: winnerIdx=-1 (winner_id=${state.winner_id})`;
+    return;
+}
     const zones = battleZonesEl.querySelectorAll('.battle-zone');
     const winnerZone = zones[winnerIdx];
-    if (!winnerZone) return;
+    if (!winnerZone) {
+    document.getElementById('battle-result-banner').innerText = `EXIT2: no winnerZone (zones=${zones.length}, idx=${winnerIdx})`;
+    return;
+}
 
     const arenaW = battleArena.clientWidth;
     const arenaH = battleArena.clientHeight;
