@@ -1503,10 +1503,12 @@
             }
 
             if (state.phase === 'animating' && state.winner_id) {
+                document.getElementById('battle-result-banner').innerText = `ANIM? idx=${state.players.findIndex(p => p.user_id === state.winner_id)} round=${battleAnimatedRound} cur=${state.round_id}`;
                 if (battleAnimatedRound !== state.round_id) {
                     battleAnimatedRound = state.round_id;
                     startBattleBallAnimation(state);
-                }
+            }
+       }
            } else if (state.phase === 'finished' && state.winner_id) {
                if (battleAnimatedRound !== state.round_id) {
                    battleAnimatedRound = state.round_id;
