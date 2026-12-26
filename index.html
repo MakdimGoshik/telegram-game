@@ -1503,43 +1503,41 @@
             }
 
             if (state.phase === 'animating' && state.winner_id) {
-                if (battleAnimatedRound !== state.round_id) {
-                    battleAnimatedRound = state.round_id;
-                    startBattleBallAnimation(state);
-                }
-            }
-            } else if (state.phase === 'finished' && state.winner_id) {
-                if (battleAnimatedRound !== state.round_id) {
-                    battleAnimatedRound = state.round_id;
-                    const zones = battleZonesEl.querySelectorAll('.battle-zone');
-                    const winnerIdx = state.players.findIndex(p => p.user_id === state.winner_id);
-                    const winnerZone = zones[winnerIdx];
-                    if (winnerZone) {
-                        const zoneRect = winnerZone.getBoundingClientRect();
-                        const arenaRect = battleArena.getBoundingClientRect();
-                        const zoneLeft = zoneRect.left - arenaRect.left;
-                        const zoneWidth = zoneRect.width;
-                        const padX = Math.min(14, zoneWidth * 0.25);
-                        const flyerSize = 34;
-                        const targetX = zoneLeft + padX + Math.random() * Math.max(1, zoneWidth - padX * 2 - flyerSize);
-                        const targetY = 20 + Math.random() * Math.max(1, battleArena.clientHeight - 60);
-                        battleFlyer.style.display = 'block';
-                        battleFlyer.style.left = `${targetX}px`;
-                        battleFlyer.style.top = `${targetY}px`;
-                        battleFlyer.style.transform = 'scale(1.1)';
-                    }
-                }
-            } else if (state.phase === 'waiting') {
-                if (battleAnimFrame) {
-                    cancelAnimationFrame(battleAnimFrame);
-                    battleAnimFrame = null;
-                }
-                battleFlyer.style.display = 'none';
-            }
-
-            battleLastPhase = state.phase;
+        if (battleAnimatedRound !== state.round_id) {
+            battleAnimatedRound = state.round_id;
+            startBattleBallAnimation(state);
         }
+    } else if (state.phase === 'finished' && state.winner_id) {
+        if (battleAnimatedRound !== state.round_id) {
+            battleAnimatedRound = state.round_id;
+            const zones = battleZonesEl.querySelectorAll('.battle-zone');
+            const winnerIdx = state.players.findIndex(p => p.user_id === state.winner_id);
+            const winnerZone = zones[winnerIdx];
+            if (winnerZone) {
+                const zoneRect = winnerZone.getBoundingClientRect();
+                const arenaRect = battleArena.getBoundingClientRect();
+                const zoneLeft = zoneRect.left - arenaRect.left;
+                const zoneWidth = zoneRect.width;
+                const padX = Math.min(14, zoneWidth * 0.25);
+                const flyerSize = 34;
+                const targetX = zoneLeft + padX + Math.random() * Math.max(1, zoneWidth - padX * 2 - flyerSize);
+                const targetY = 20 + Math.random() * Math.max(1, battleArena.clientHeight - 60);
+                battleFlyer.style.display = 'block';
+                battleFlyer.style.left = `${targetX}px`;
+                battleFlyer.style.top = `${targetY}px`;
+                battleFlyer.style.transform = 'scale(1.1)';
+            }
+        }
+    } else if (state.phase === 'waiting') {
+        if (battleAnimFrame) {
+            cancelAnimationFrame(battleAnimFrame);
+            battleAnimFrame = null;
+        }
+        battleFlyer.style.display = 'none';
+    }
 
+    battleLastPhase = state.phase;
+}
         function startBattleBallAnimation(state) {
             if (battleAnimFrame) cancelAnimationFrame(battleAnimFrame);
 
