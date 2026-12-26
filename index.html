@@ -1502,13 +1502,7 @@
                 battleAnimatedRound = null;
             }
 
-            if (state.phase === 'animating' && state.winner_id) {
-                document.getElementById('battle-result-banner').innerText = `ANIM? idx=${state.players.findIndex(p => p.user_id === state.winner_id)} round=${battleAnimatedRound} cur=${state.round_id}`;
-                if (battleAnimatedRound !== state.round_id) {
-                    battleAnimatedRound = state.round_id;
-                    startBattleBallAnimation(state);
-                }
-            } else if (state.phase === 'finished' && state.winner_id) {
+            
                if (battleAnimatedRound !== state.round_id) {
                    battleAnimatedRound = state.round_id;
                    const zones = battleZonesEl.querySelectorAll('.battle-zone');
@@ -1528,6 +1522,12 @@
                        battleFlyer.style.top = `${targetY}px`;
                        battleFlyer.style.transform = 'scale(1.1)';
                 }
+         if (state.phase === 'animating' && state.winner_id) {
+    if (battleAnimatedRound !== state.round_id) {
+        battleAnimatedRound = state.round_id;
+    }
+    startBattleBallAnimation(state);
+} else if (state.phase === 'finished' && state.winner_id) {
             }
         } else if (state.phase === 'waiting') {
             if (battleAnimFrame) {
@@ -1540,7 +1540,9 @@
        battleLastPhase = state.phase;
     }
 function startBattleBallAnimation(state) {
-    if (battleAnimFrame) cancelAnimationFrame(battleAnimFrame);
+    if (battleAnimFrame) {
+        return; // уже идёт анимация — не перезапускаем
+    }
 
     const winnerIdx = state.players.findIndex(p => p.user_id === state.winner_id);
     if (winnerIdx === -1) {
