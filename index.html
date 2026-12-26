@@ -1505,19 +1505,22 @@
             if (state.phase === 'animating' && state.winner_id) {
                 if (battleAnimatedRound !== state.round_id) {
                     battleAnimatedRound = state.round_id;
-                    if (battleAnimFrame) {
-                        cancelAnimationFrame(battleAnimFrame);
-                        battleAnimFrame = null;
-                    }
-                    startBattleBallAnimation(state);
-                }
-            } else if (state.phase === 'waiting') {
+                    // Ждём, пока DOM обновится (зоны создадутся), потом запускаем анимацию
+                    setTimeout(() => {
                 if (battleAnimFrame) {
                     cancelAnimationFrame(battleAnimFrame);
                     battleAnimFrame = null;
                 }
-                battleFlyer.style.display = 'none';
-            }
+                startBattleBallAnimation(state);
+            }, 100);
+        }
+    } else if (state.phase === 'waiting') {
+        if (battleAnimFrame) {
+            cancelAnimationFrame(battleAnimFrame);
+            battleAnimFrame = null;
+        }
+        battleFlyer.style.display = 'none';
+  }
 
             battleLastPhase = state.phase;
         }
