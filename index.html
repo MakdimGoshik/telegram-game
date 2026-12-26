@@ -1507,9 +1507,9 @@
                 if (battleAnimatedRound !== state.round_id) {
                     battleAnimatedRound = state.round_id;
                     startBattleBallAnimation(state);
+                }
             }
-       }
-           } else if (state.phase === 'finished' && state.winner_id) {
+            } else if (state.phase === 'finished' && state.winner_id) {
                if (battleAnimatedRound !== state.round_id) {
                    battleAnimatedRound = state.round_id;
                    const zones = battleZonesEl.querySelectorAll('.battle-zone');
