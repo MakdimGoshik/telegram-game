@@ -1529,6 +1529,8 @@
     const padX = Math.min(14, zoneWidth * 0.25);
     const targetX = zoneLeft + padX + Math.random() * Math.max(1, zoneWidth - padX * 2 - flyerSize);
     const targetY = 20 + Math.random() * Math.max(1, arenaH - 60);
+    document.getElementById('battle-result-banner').innerText = 
+    `ZONES=${zones.length} idx=${winnerIdx} zone=${!!winnerZone} tx=${Math.round(targetX)} ty=${Math.round(targetY)} arenaW=${arenaW} zoneW=${Math.round(zoneWidth)}`;
 
     const durationMs = Math.max(600, (state.anim_left || 10) * 1000);
     const startTime = performance.now();
