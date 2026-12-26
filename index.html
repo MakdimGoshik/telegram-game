@@ -1444,77 +1444,79 @@
             const domSig = state.round_id + '|' + state.phase + '|' + state.players.map(p => p.user_id + ':' + p.bet + ':' + p.percent).join(',') + '|' + (state.winner_id || 0);
 
             if (battleDomSig !== domSig) {
-                battleDomSig = domSig;
+    battleDomSig = domSig;
 
-                battleZonesEl.innerHTML = '';
-                if (state.players.length === 0) {
-                    battleWaitingText.style.display = 'flex';
-                } else {
-                    battleWaitingText.style.display = (state.players.length < 2 && state.phase === 'waiting') ? 'flex' : 'none';
-                    state.players.forEach(p => {
-                        const zone = document.createElement('div');
-                        zone.className = 'battle-zone';
-                        zone.dataset.userId = p.user_id;
-                        zone.style.width = p.percent + '%';
-                        zone.style.background = `linear-gradient(180deg, ${p.color}cc, ${p.color}88)`;
+    battleZonesEl.innerHTML = '';
+    if (state.players.length === 0) {
+        battleWaitingText.style.display = 'flex';
+    } else {
+        battleWaitingText.style.display = (state.players.length < 2 && state.phase === 'waiting') ? 'flex' : 'none';
+        state.players.forEach(p => {
+            const zone = document.createElement('div');
+            zone.className = 'battle-zone';
+            zone.dataset.userId = p.user_id;
+            zone.style.width = p.percent + '%';
+            zone.style.background = `linear-gradient(180deg, ${p.color}cc, ${p.color}88)`;
 
-                        const face = document.createElement('div');
-                        face.className = 'battle-face';
-                        face.style.background = p.color;
+            const face = document.createElement('div');
+            face.className = 'battle-face';
+            face.style.background = p.color;
 
-                        if (p.percent < 15) face.style.transform = 'scale(0.55)';
-                        else if (p.percent < 30) face.style.transform = 'scale(0.75)';
+            if (p.percent < 15) face.style.transform = 'scale(0.55)';
+            else if (p.percent < 30) face.style.transform = 'scale(0.75)';
 
-                        if ((state.phase === 'animating' || state.phase === 'finished') && state.winner_id === p.user_id) {
-                            zone.classList.add('winner-zone');
-                            face.classList.add('shadow-fx');
-                        }
-
-                        zone.appendChild(face);
-                        battleZonesEl.appendChild(zone);
-                    });
-
-                battlePlayersList.innerHTML = '';
-                if (state.players.length === 0) {
-                    battlePlayersList.innerHTML = `<div style="text-align:center;padding:12px;color:#9aa5bd;font-size:12px;">Пока нет игроков</div>`;
-                } else {
-                    state.players.forEach(p => {
-                        const row = document.createElement('div');
-                        row.className = 'battle-player-row';
-                        row.innerHTML = `
-                            <div class="battle-player-left">
-                                <div class="battle-mini-face" style="background:${p.color};"></div>
-                                <div>
-                                    <div class="battle-player-name">${p.name}${p.is_me ? ' (Вы)' : ''}</div>
-                                    <div class="battle-player-bet">${p.bet} ⭐</div>
-                                </div>
-                            </div>
-                            <div class="battle-player-pct">${p.percent}%</div>
-                        `;
-                        battlePlayersList.appendChild(row);
-                    });
+            if ((state.phase === 'animating' || state.phase === 'finished') && state.winner_id === p.user_id) {
+                zone.classList.add('winner-zone');
+                face.classList.add('shadow-fx');
             }
-            
-            if ((state.phase === 'animating' || state.phase === 'finished') && state.winner_id) {
-    const zones = battleZonesEl.querySelectorAll('.battle-zone');
-    const winnerIdx = state.players.findIndex(p => p.user_id === state.winner_id);
-    const winnerZone = zones[winnerIdx];
-    if (winnerZone) {
-        const zoneRect = winnerZone.getBoundingClientRect();
-        const arenaRect = battleArena.getBoundingClientRect();
-        const zoneLeft = zoneRect.left - arenaRect.left;
-        const zoneWidth = zoneRect.width;
-        const flyerSize = 34;
-        const padX = Math.min(14, zoneWidth * 0.25);
-        const targetX = zoneLeft + padX + Math.random() * Math.max(1, zoneWidth - padX * 2 - flyerSize);
-        const targetY = 20 + Math.random() * Math.max(1, battleArena.clientHeight - 60);
-        battleFlyer.style.display = 'block';
-        battleFlyer.style.left = `${targetX}px`;
-        battleFlyer.style.top = `${targetY}px`;
-        battleFlyer.style.transform = 'scale(1.1)';
+
+            zone.appendChild(face);
+            battleZonesEl.appendChild(zone);
+        });
+    }
+
+    battlePlayersList.innerHTML = '';
+    if (state.players.length === 0) {
+        battlePlayersList.innerHTML = `<div style="text-align:center;padding:12px;color:#9aa5bd;font-size:12px;">Пока нет игроков</div>`;
+    } else {
+        state.players.forEach(p => {
+            const row = document.createElement('div');
+            row.className = 'battle-player-row';
+            row.innerHTML = `
+                <div class="battle-player-left">
+                    <div class="battle-mini-face" style="background:${p.color};"></div>
+                    <div>
+                        <div class="battle-player-name">${p.name}${p.is_me ? ' (Вы)' : ''}</div>
+                        <div class="battle-player-bet">${p.bet} ⭐</div>
+                    </div>
+                </div>
+                <div class="battle-player-pct">${p.percent}%</div>
+            `;
+            battlePlayersList.appendChild(row);
+        });
+    }
+
+    // Показ шарика в зоне победителя (сразу после пересоздания зон)
+    if ((state.phase === 'animating' || state.phase === 'finished') && state.winner_id) {
+        const zones = battleZonesEl.querySelectorAll('.battle-zone');
+        const winnerIdx = state.players.findIndex(p => p.user_id === state.winner_id);
+        const winnerZone = zones[winnerIdx];
+        if (winnerZone) {
+            const zoneRect = winnerZone.getBoundingClientRect();
+            const arenaRect = battleArena.getBoundingClientRect();
+            const zoneLeft = zoneRect.left - arenaRect.left;
+            const zoneWidth = zoneRect.width;
+            const flyerSize = 34;
+            const padX = Math.min(14, zoneWidth * 0.25);
+            const targetX = zoneLeft + padX + Math.random() * Math.max(1, zoneWidth - padX * 2 - flyerSize);
+            const targetY = 20 + Math.random() * Math.max(1, battleArena.clientHeight - 60);
+            battleFlyer.style.display = 'block';
+            battleFlyer.style.left = `${targetX}px`;
+            battleFlyer.style.top = `${targetY}px`;
+            battleFlyer.style.transform = 'scale(1.1)';
+        }
     }
 }
-
             if (state.phase === 'waiting' && battleLastPhase !== 'waiting') {
                 battleFlyer.style.display = 'none';
                 battleAnimatedRound = null;
