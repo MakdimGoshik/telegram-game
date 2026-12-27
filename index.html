@@ -1504,24 +1504,21 @@
         }
     }
 
-    // ===== АНИМАЦИЯ ШАРИКА =====
-   if (state.phase === 'animating') {
-    // Запускаем только если уже есть победитель и раунд ещё не анимирован
-    if (battleAnimatedRound !== state.round_id && state.winner_id) {
+    if (state.phase === 'animating') {
+    if (state.winner_id && !battleAnimFrame) {
         battleAnimatedRound = state.round_id;
         startBattleBallAnimation(state);
-        
-        }    
-    } else if (state.phase === 'waiting') {
-        if (battleAnimFrame) { cancelAnimationFrame(battleAnimFrame); battleAnimFrame = null; }
-        battleFlyer.style.display = 'none';
-        battleAnimatedRound = null;
-   } else if (state.phase === 'finished') {
-        if (battleAnimatedRound !== state.round_id && state.winner_id) {
-            battleAnimatedRound = state.round_id;
-            startBattleBallAnimation(state);
-        }
     }
+} else if (state.phase === 'waiting') {
+    if (battleAnimFrame) { cancelAnimationFrame(battleAnimFrame); battleAnimFrame = null; }
+    battleFlyer.style.display = 'none';
+    battleAnimatedRound = null;
+} else if (state.phase === 'finished') {
+    if (state.winner_id && !battleAnimFrame) {
+        battleAnimatedRound = state.round_id;
+        startBattleBallAnimation(state);
+    }
+}
 
     battleLastPhase = state.phase;
 }
