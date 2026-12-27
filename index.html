@@ -1400,140 +1400,163 @@
         }
 
         function renderBattle(state) {
-            battleCurrentState = state;
-            battlePotEl.innerText = state.total_pot;
-            battleMultEl.innerText = String(state.multiplier).replace('.', ',') + 'x';
-            battleRoundIdEl.innerText = `Игра #${state.round_id}`;
-            const n = state.players.length;
-            const word = (n % 10 === 1 && n % 100 !== 11) ? 'игрок' : ([2,3,4].includes(n % 10) && ![12,13,14].includes(n % 100) ? 'игрока' : 'игроков');
-            battlePlayersCountEl.innerText = `${n} ${word}`;
+    battleCurrentState = state;
+    battlePotEl.innerText = state.total_pot;
+    battleMultEl.innerText = String(state.multiplier).replace('.', ',') + 'x';
+    battleRoundIdEl.innerText = `Игра #${state.round_id}`;
 
-            const meInGame = state.players.some(p => p.is_me);
-            const canBet = (state.phase === 'waiting' || (state.phase === 'countdown' && state.countdown_left > 1)) && !meInGame;
-            const canCancel = state.phase === 'waiting' && meInGame;
+    const n = state.players.length;
+    const word = (n % 10 === 1 && n % 100 !== 11) ? 'игрок'
+        : ([2,3,4].includes(n % 10) && ![12,13,14].includes(n % 100) ? 'игрока' : 'игроков');
+    battlePlayersCountEl.innerText = `${n} ${word}`;
 
-            battleBetControls.style.display = canBet ? 'block' : 'none';
-            battleBetBtn.style.display = canBet ? 'block' : 'none';
-            battleCancelBtn.style.display = canCancel ? 'block' : 'none';
+    const meInGame = state.players.some(p => p.is_me);
+    const canBet = (state.phase === 'waiting' || (state.phase === 'countdown' && state.countdown_left > 1)) && !meInGame;
+    const canCancel = state.phase === 'waiting' && meInGame;
 
-            if (meInGame && state.phase === 'waiting') {
-                battleResultBanner.innerText = '✅ Ваша ставка принята! Ждём других игроков...';
-            } else if (state.phase === 'waiting') {
-                battleResultBanner.innerText = 'Сделайте ставку, чтобы вступить в бой!';
-            } else if (state.phase === 'countdown') {
-                battleResultBanner.innerText = `⏳ Старт через ${Math.ceil(state.countdown_left)} сек.`;
-            } else if (state.phase === 'animating') {
-                battleResultBanner.innerText = '🎲 Шарик летает...';
-            } else if (state.phase === 'finished') {
-                battleResultBanner.innerText = `🏆 Победитель: ${state.winner_name || '—'} (+${state.payout} ⭐)`;
-                if (state.credited) {
-                    loadBalance();
-                }
-            }
+    battleBetControls.style.display = canBet ? 'block' : 'none';
+    battleBetBtn.style.display = canBet ? 'block' : 'none';
+    battleCancelBtn.style.display = canCancel ? 'block' : 'none';
 
-            if (state.phase === 'countdown') {
-                battleTimerOverlay.style.display = 'block';
-                battleTimerOverlay.innerText = `Старт через ${Math.ceil(state.countdown_left)}`;
-            } else if (state.phase === 'animating') {
-                battleTimerOverlay.style.display = 'block';
-                battleTimerOverlay.innerText = `Шарик летит...`;
-            } else {
-                battleTimerOverlay.style.display = 'none';
-            }
-
-            const domSig = state.round_id + '|' + state.phase + '|' + state.players.map(p => p.user_id + ':' + p.bet + ':' + p.percent).join(',') + '|' + (state.winner_id || 0);
-
-            if (battleDomSig !== domSig) {
-    battleDomSig = domSig;
-
-    battleZonesEl.innerHTML = '';
-    if (state.players.length === 0) {
-        battleWaitingText.style.display = 'flex';
-    } else {
-        battleWaitingText.style.display = (state.players.length < 2 && state.phase === 'waiting') ? 'flex' : 'none';
-        state.players.forEach(p => {
-            const zone = document.createElement('div');
-            zone.className = 'battle-zone';
-            zone.dataset.userId = p.user_id;
-            zone.style.width = p.percent + '%';
-            zone.style.background = `linear-gradient(180deg, ${p.color}cc, ${p.color}88)`;
-
-            const face = document.createElement('div');
-            face.className = 'battle-face';
-            face.style.background = p.color;
-
-            if (p.percent < 15) face.style.transform = 'scale(0.55)';
-            else if (p.percent < 30) face.style.transform = 'scale(0.75)';
-
-            if ((state.phase === 'animating' || state.phase === 'finished') && state.winner_id === p.user_id) {
-                zone.classList.add('winner-zone');
-                face.classList.add('shadow-fx');
-            }
-
-            zone.appendChild(face);
-            battleZonesEl.appendChild(zone);
-        });
+    // Баннер
+    if (meInGame && state.phase === 'waiting') {
+        battleResultBanner.innerText = '✅ Ваша ставка принята! Ждём других игроков...';
+    } else if (state.phase === 'waiting') {
+        battleResultBanner.innerText = 'Сделайте ставку, чтобы вступить в бой!';
+    } else if (state.phase === 'countdown') {
+        battleResultBanner.innerText = `⏳ Старт через ${Math.ceil(state.countdown_left)} сек.`;
+    } else if (state.phase === 'animating') {
+        battleResultBanner.innerText = '🎲 Шарик летает...';
+    } else if (state.phase === 'finished') {
+        battleResultBanner.innerText = `🏆 Победитель: ${state.winner_name || '—'} (+${state.payout} ⭐)`;
+        if (state.credited) loadBalance();
     }
 
-    battlePlayersList.innerHTML = '';
-    if (state.players.length === 0) {
-        battlePlayersList.innerHTML = `<div style="text-align:center;padding:12px;color:#9aa5bd;font-size:12px;">Пока нет игроков</div>`;
+    // Таймер-оверлей
+    if (state.phase === 'countdown') {
+        battleTimerOverlay.style.display = 'block';
+        battleTimerOverlay.innerText = `Старт через ${Math.ceil(state.countdown_left)}`;
+    } else if (state.phase === 'animating') {
+        battleTimerOverlay.style.display = 'block';
+        battleTimerOverlay.innerText = `Шарик летит...`;
     } else {
-        state.players.forEach(p => {
-            const row = document.createElement('div');
-            row.className = 'battle-player-row';
-            row.innerHTML = `
-                <div class="battle-player-left">
-                    <div class="battle-mini-face" style="background:${p.color};"></div>
-                    <div>
-                        <div class="battle-player-name">${p.name}${p.is_me ? ' (Вы)' : ''}</div>
-                        <div class="battle-player-bet">${p.bet} ⭐</div>
+        battleTimerOverlay.style.display = 'none';
+    }
+
+    // ===== ЗОНЫ: пересоздаём ТОЛЬКО при смене состава/раунда =====
+    const zonesSig = state.round_id + '|' + state.phase + '|' +
+        state.players.map(p => p.user_id + ':' + p.bet + ':' + p.percent).join(',');
+
+    if (battleDomSig !== zonesSig) {
+        battleDomSig = zonesSig;
+        battleZonesEl.innerHTML = '';
+
+        if (state.players.length === 0) {
+            battleWaitingText.style.display = 'flex';
+        } else {
+            battleWaitingText.style.display =
+                (state.players.length < 2 && state.phase === 'waiting') ? 'flex' : 'none';
+
+            state.players.forEach(p => {
+                const zone = document.createElement('div');
+                zone.className = 'battle-zone';
+                zone.dataset.userId = p.user_id;
+                zone.style.width = p.percent + '%';
+                zone.style.background = `linear-gradient(180deg, ${p.color}cc, ${p.color}88)`;
+
+                const face = document.createElement('div');
+                face.className = 'battle-face';
+                face.style.background = p.color;
+                if (p.percent < 15) face.style.transform = 'scale(0.55)';
+                else if (p.percent < 30) face.style.transform = 'scale(0.75)';
+
+                zone.appendChild(face);
+                battleZonesEl.appendChild(zone);
+            });
+        }
+    }
+
+    // ===== СПИСОК ИГРОКОВ =====
+    const listSig = state.round_id + '|' + state.phase + '|' +
+        state.players.map(p => p.user_id + ':' + p.bet + ':' + p.percent).join(',');
+    if (battlePlayersList.dataset.sig !== listSig) {
+        battlePlayersList.dataset.sig = listSig;
+        battlePlayersList.innerHTML = '';
+        if (state.players.length === 0) {
+            battlePlayersList.innerHTML =
+                `<div style="text-align:center;padding:12px;color:#9aa5bd;font-size:12px;">Пока нет игроков</div>`;
+        } else {
+            state.players.forEach(p => {
+                const row = document.createElement('div');
+                row.className = 'battle-player-row';
+                row.innerHTML = `
+                    <div class="battle-player-left">
+                        <div class="battle-mini-face" style="background:${p.color};"></div>
+                        <div>
+                            <div class="battle-player-name">${p.name}${p.is_me ? ' (Вы)' : ''}</div>
+                            <div class="battle-player-bet">${p.bet} ⭐</div>
+                        </div>
                     </div>
-                </div>
-                <div class="battle-player-pct">${p.percent}%</div>
-            `;
-            battlePlayersList.appendChild(row);
-        });
-    }
-
-    // Показ шарика в зоне победителя (сразу после пересоздания зон)
-    if ((state.phase === 'animating' || state.phase === 'finished') && state.winner_id) {
-        const zones = battleZonesEl.querySelectorAll('.battle-zone');
-        const winnerIdx = state.players.findIndex(p => p.user_id === state.winner_id);
-        const winnerZone = zones[winnerIdx];
-        if (winnerZone) {
-            const zoneRect = winnerZone.getBoundingClientRect();
-            const arenaRect = battleArena.getBoundingClientRect();
-            const zoneLeft = zoneRect.left - arenaRect.left;
-            const zoneWidth = zoneRect.width;
-            const flyerSize = 34;
-            const padX = Math.min(14, zoneWidth * 0.25);
-            const targetX = zoneLeft + padX + Math.random() * Math.max(1, zoneWidth - padX * 2 - flyerSize);
-            const targetY = 20 + Math.random() * Math.max(1, battleArena.clientHeight - 60);
-            battleFlyer.style.display = 'block';
-            battleFlyer.style.left = `${targetX}px`;
-            battleFlyer.style.top = `${targetY}px`;
-            battleFlyer.style.transform = 'scale(1.1)';
+                    <div class="battle-player-pct">${p.percent}%</div>
+                `;
+                battlePlayersList.appendChild(row);
+            });
         }
     }
-}
-            if (state.phase === 'waiting' && battleLastPhase !== 'waiting') {
-                battleFlyer.style.display = 'none';
-                battleAnimatedRound = null;
+
+    // ===== АНИМАЦИЯ ШАРИКА =====
+    if (state.phase === 'animating') {
+        // Запускаем полёт один раз за раунд
+        if (battleAnimatedRound !== state.round_id) {
+            battleAnimatedRound = state.round_id;
+            startBattleBallAnimation(state);
+        }
+    } else if (state.phase === 'waiting') {
+        if (battleAnimFrame) { cancelAnimationFrame(battleAnimFrame); battleAnimFrame = null; }
+        battleFlyer.style.display = 'none';
+        battleAnimatedRound = null;
+    } else if (state.phase === 'finished') {
+        // Если по какой-то причине анимация не была запущена — запустим с оставшимся временем
+        if (battleAnimatedRound !== state.round_id) {
+            battleAnimatedRound = state.round_id;
+            startBattleBallAnimation(state);
+        }
+        // Если анимация уже завершилась — подсветим победителя
+        if (!battleAnimFrame && state.winner_id) {
+            const winnerIdx = state.players.findIndex(p => p.user_id === state.winner_id);
+            const zones = battleZonesEl.querySelectorAll('.battle-zone');
+            const wz = zones[winnerIdx];
+            if (wz) {
+                wz.classList.add('winner-zone');
+                const f = wz.querySelector('.battle-face');
+                if (f) f.classList.add('shadow-fx');
             }
-
-            if ((state.phase === 'animating' || state.phase === 'finished') && state.winner_id) {
-    if (battleAnimatedRound !== state.round_id) {
-        battleAnimatedRound = state.round_id;
-        if (battleAnimFrame) {
-            cancelAnimationFrame(battleAnimFrame);
-            battleAnimFrame = null;
+            // Ставим шарик в центр зоны победителя
+            if (wz) {
+                const zoneRect = wz.getBoundingClientRect();
+                const arenaRect = battleArena.getBoundingClientRect();
+                battleFlyer.style.display = 'block';
+                battleFlyer.style.left = (zoneRect.left - arenaRect.left + zoneRect.width / 2 - 17) + 'px';
+                battleFlyer.style.top = (zoneRect.top - arenaRect.top + zoneRect.height / 2 - 17) + 'px';
+                battleFlyer.style.transform = 'scale(1.1)';
+            }
         }
-        setTimeout(() => {
-    const zones = battleZonesEl.querySelectorAll('.battle-zone');
+    }
+
+    battleLastPhase = state.phase;
+}
+
+function startBattleBallAnimation(state) {
+    if (battleAnimFrame) {
+        cancelAnimationFrame(battleAnimFrame);
+        battleAnimFrame = null;
+    }
+
     const winnerIdx = state.players.findIndex(p => p.user_id === state.winner_id);
+    if (winnerIdx === -1) return;
+
+    const zones = battleZonesEl.querySelectorAll('.battle-zone');
     const winnerZone = zones[winnerIdx];
-    document.getElementById('battle-result-banner').innerText = `ZONES=${zones.length} idx=${winnerIdx} zone=${!!winnerZone}`;
     if (!winnerZone) return;
 
     const arenaW = battleArena.clientWidth;
@@ -1542,27 +1565,29 @@
     const maxX = arenaW - flyerSize - 6;
     const maxY = arenaH - flyerSize - 6;
 
+    // Цель — центр зоны победителя
     const zoneRect = winnerZone.getBoundingClientRect();
     const arenaRect = battleArena.getBoundingClientRect();
     const zoneLeft = zoneRect.left - arenaRect.left;
-    const zoneWidth = zoneRect.width;
-    const padX = Math.min(14, zoneWidth * 0.25);
-    const targetX = zoneLeft + padX + Math.random() * Math.max(1, zoneWidth - padX * 2 - flyerSize);
-    const targetY = 20 + Math.random() * Math.max(1, arenaH - 60);
-    document.getElementById('battle-result-banner').innerText = 
-    `ZONES=${zones.length} idx=${winnerIdx} zone=${!!winnerZone} tx=${Math.round(targetX)} ty=${Math.round(targetY)} arenaW=${arenaW} zoneW=${Math.round(zoneWidth)}`;
+    const zoneTop = zoneRect.top - arenaRect.top;
+    const zoneW = zoneRect.width;
+    const zoneH = zoneRect.height;
 
-    const durationMs = Math.max(600, (state.anim_left || 10) * 1000);
+    const targetX = zoneLeft + zoneW / 2 - flyerSize / 2;
+    const targetY = zoneTop + zoneH / 2 - flyerSize / 2;
+
+    // Длительность: сервер шлёт anim_left (≈10 сек). Если уже идёт — используем оставшееся.
+    const durationMs = Math.max(800, (state.anim_left || 10) * 1000);
     const startTime = performance.now();
 
     // Старт из центра арены
     let x = arenaW / 2 - flyerSize / 2;
     let y = arenaH / 2 - flyerSize / 2;
-    let vx = (Math.random() < 0.5 ? -1 : 1) * (3.2 + Math.random() * 2.2);
-    let vy = (Math.random() < 0.5 ? -1 : 1) * (2.8 + Math.random() * 2.0);
+    let vx = (Math.random() < 0.5 ? -1 : 1) * (4 + Math.random() * 2);
+    let vy = (Math.random() < 0.5 ? -1 : 1) * (3.5 + Math.random() * 2);
 
     // Строим траекторию: 85% — отскоки, 15% — плавный доводчик
-    const totalFrames = Math.max(120, Math.round(durationMs / 16));
+    const totalFrames = Math.max(180, Math.round(durationMs / 16));
     const flyFrames = Math.round(totalFrames * 0.85);
     const path = [{ x, y }];
 
@@ -1576,10 +1601,10 @@
         path.push({ x, y });
     }
 
+    // Доводка до цели
     const lastX = path[path.length - 1].x;
     const lastY = path[path.length - 1].y;
     const landFrames = totalFrames - flyFrames;
-
     for (let i = 1; i <= landFrames; i++) {
         const t = i / landFrames;
         const ease = 1 - Math.pow(1 - t, 3);
@@ -1624,19 +1649,7 @@
     }
 
     battleAnimFrame = requestAnimationFrame(step);
-}, 100);
-    }
-} else if (state.phase === 'waiting') {
-    if (battleAnimFrame) {
-        cancelAnimationFrame(battleAnimFrame);
-        battleAnimFrame = null;
-    }
-    battleFlyer.style.display = 'none';
 }
-
-            battleLastPhase = state.phase;
-        }
-
         function startBattleBallAnimation(state) {
             if (battleAnimFrame) {
                 cancelAnimationFrame(battleAnimFrame);
