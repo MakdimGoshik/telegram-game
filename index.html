@@ -1602,6 +1602,7 @@ function startBattleBallAnimation(state) {
         const elapsed = now - startTime;
         const progress = Math.min(1, elapsed / durationMs);
         const frameIdx = Math.min(path.length - 1, Math.floor(progress * (path.length - 1)));
+        if (Math.random() < 0.05) console.log('PROGRESS', progress, path[frameIdx]);
 
         if (!landed) {
             const p = path[frameIdx];
