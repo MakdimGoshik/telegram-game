@@ -1399,7 +1399,7 @@
             } catch (e) {}
         }
 
-        function renderBattle(state) {    
+        function renderBattle(state) {
     battleCurrentState = state;
     battlePotEl.innerText = state.total_pot;
     battleMultEl.innerText = String(state.multiplier).replace('.', ',') + 'x';
@@ -1407,7 +1407,7 @@
 
     const n = state.players.length;
     const word = (n % 10 === 1 && n % 100 !== 11) ? 'игрок'
-        : ([2,3,4].includes(n % 10) && ![12,13,14].includes(n % 100) ? 'игрока' : 'игроков');
+        : ([2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'игрока' : 'игроков');
     battlePlayersCountEl.innerText = `${n} ${word}`;
 
     const meInGame = state.players.some(p => p.is_me);
@@ -1426,22 +1426,12 @@
     } else if (state.phase === 'countdown') {
         battleResultBanner.innerText = `⏳ Старт через ${Math.ceil(state.countdown_left)} сек.`;
     } else if (state.phase === 'animating') {
-        battleResultBanner.innerText = `DBG win=${state.winner_id} left=${state.anim_left} frame=${battleAnimFrame ? 1 : 0}`;
+        battleResultBanner.innerText = '🎲 Шарик летает...';
     } else if (state.phase === 'finished') {
-    // Анимация уже запущена в фазе animating.
-    // Если она завершилась — просто подсветим зону победителя.
-    if (!battleAnimFrame && state.winner_id) {
-        const winnerIdx = state.players.findIndex(p => p.user_id === state.winner_id);
-        const zones = battleZonesEl.querySelectorAll('.battle-zone');
-        const wz = zones[winnerIdx];
-        if (wz) {
-            wz.classList.add('winner-zone');
-            const f = wz.querySelector('.battle-face');
-            if (f) f.classList.add('shadow-fx');
-        }
+        battleResultBanner.innerText = `🏆 Победитель: ${state.winner_name || '—'} (+${state.payout} ⭐)`;
+        if (state.credited) loadBalance();
     }
-}
-        
+
     // Таймер-оверлей
     if (state.phase === 'countdown') {
         battleTimerOverlay.style.display = 'block';
@@ -1514,23 +1504,26 @@
         }
     }
 
+    // ===== АНИМАЦИЯ ШАРИКА =====
     if (state.phase === 'animating') {
         if (state.winner_id && !battleAnimFrame) {
             battleAnimatedRound = state.round_id;
             startBattleBallAnimation(state);
+        }
+    } else if (state.phase === 'waiting') {
+        if (battleAnimFrame) {
+            cancelAnimationFrame(battleAnimFrame);
+            battleAnimFrame = null;
+        }
+        battleFlyer.style.display = 'none';
+        battleAnimatedRound = null;
     }
-} else if (state.phase === 'waiting') {
-    if (battleAnimFrame) { cancelAnimationFrame(battleAnimFrame); battleAnimFrame = null; }
-    battleFlyer.style.display = 'none';
-    battleAnimatedRound = null;
- }
 
     battleLastPhase = state.phase;
 }
 
 function startBattleBallAnimation(state) {
     if (battleAnimFrame) {
-        console.log('ANIM START', state.winner_id, state.anim_left);
         cancelAnimationFrame(battleAnimFrame);
         battleAnimFrame = null;
     }
@@ -1563,7 +1556,7 @@ function startBattleBallAnimation(state) {
     // Всегда летим 10 секунд от момента старта анимации
     const durationMs = 10000;
     const startTime = performance.now();
-    
+
     let x = arenaW / 2 - flyerSize / 2;
     let y = arenaH / 2 - flyerSize / 2;
     let vx = (Math.random() < 0.5 ? -1 : 1) * (4 + Math.random() * 2);
@@ -1607,8 +1600,7 @@ function startBattleBallAnimation(state) {
         const elapsed = now - startTime;
         const progress = Math.min(1, elapsed / durationMs);
         const frameIdx = Math.min(path.length - 1, Math.floor(progress * (path.length - 1)));
-        battleResultBanner.innerText = `STEP p=${progress.toFixed(2)} x=${path[frameIdx]?.x?.toFixed(0)} frame=${battleAnimFrame ? 1 : 0}`;
-    
+
         if (!landed) {
             const p = path[frameIdx];
             battleFlyer.style.left = `${p.x}px`;
@@ -1635,12 +1627,13 @@ function startBattleBallAnimation(state) {
     }
 
     battleAnimFrame = requestAnimationFrame(step);
+}
 
-        async function placeBattleBet() {
-            if (battleBetBtn.disabled) return;
-            const bet = parseInt(battleBetInput.value) || 1;
-            if (bet < 1 || bet > 5000) { showToast("Ставка от 1 до 5000 ⭐", false); return; }
-            if (bet > currentBalance) { showToast("Недостаточно звезд!", false); return; }
+async function placeBattleBet() {
+        if (battleBetBtn.disabled) return;
+        const bet = parseInt(battleBetInput.value) || 1;
+        if (bet < 1 || bet > 5000) { showToast("Ставка от 1 до 5000 ⭐", false); return; }
+        if (bet > currentBalance) { showToast("Недостаточно звезд!", false); return; }
 
             battleBetBtn.disabled = true;
             try {
