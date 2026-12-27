@@ -1399,7 +1399,7 @@
             } catch (e) {}
         }
 
-        function renderBattle(state) {
+        function renderBattle(state) {    
     battleCurrentState = state;
     battlePotEl.innerText = state.total_pot;
     battleMultEl.innerText = String(state.multiplier).replace('.', ',') + 'x';
@@ -1531,16 +1531,6 @@
                 const f = wz.querySelector('.battle-face');
                 if (f) f.classList.add('shadow-fx');
             }
-            // Ставим шарик в центр зоны победителя
-            if (wz) {
-                const zoneRect = wz.getBoundingClientRect();
-                const arenaRect = battleArena.getBoundingClientRect();
-                battleFlyer.style.display = 'block';
-                battleFlyer.style.left = (zoneRect.left - arenaRect.left + zoneRect.width / 2 - 17) + 'px';
-                battleFlyer.style.top = (zoneRect.top - arenaRect.top + zoneRect.height / 2 - 17) + 'px';
-                battleFlyer.style.transform = 'scale(1.1)';
-            }
-        }
     }
 
     battleLastPhase = state.phase;
