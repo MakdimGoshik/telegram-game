@@ -1516,8 +1516,14 @@
         if (battleAnimFrame) { cancelAnimationFrame(battleAnimFrame); battleAnimFrame = null; }
         battleFlyer.style.display = 'none';
         battleAnimatedRound = null;
-    } else if (state.phase === 'finished') {
-        // ===== АНИМАЦИЯ ШАРИКА =====
+   } else if (state.phase === 'finished') {
+        if (battleAnimatedRound !== state.round_id && state.winner_id) {
+            battleAnimatedRound = state.round_id;
+            startBattleBallAnimation(state);
+        }
+    }
+
+    // ===== АНИМАЦИЯ ШАРИКА =====
     if (state.phase === 'animating') {
         if (battleAnimatedRound !== state.round_id && state.winner_id) {
             battleAnimatedRound = state.round_id;
@@ -1527,11 +1533,6 @@
         if (battleAnimFrame) { cancelAnimationFrame(battleAnimFrame); battleAnimFrame = null; }
         battleFlyer.style.display = 'none';
         battleAnimatedRound = null;
-    } else if (state.phase === 'finished') {
-        if (battleAnimatedRound !== state.round_id && state.winner_id) {
-            battleAnimatedRound = state.round_id;
-            startBattleBallAnimation(state);
-        }
     }
 
     battleLastPhase = state.phase;
