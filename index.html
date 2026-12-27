@@ -1576,18 +1576,32 @@ function startBattleBallAnimation(state) {
         path.push({ x, y });
     }
 
-    const lastX = path[path.length - 1].x;
-    const lastY = path[path.length - 1].y;
-    const landFrames = totalFrames - flyFrames;
-    for (let i = 1; i <= landFrames; i++) {
-        const t = i / landFrames;
-        const ease = 1 - Math.pow(1 - t, 3);
-        path.push({
-            x: lastX + (targetX - lastX) * ease,
-            y: lastY + (targetY - lastY) * ease
-        });
-    }
-    path[path.length - 1] = { x: targetX, y: targetY };
+   // ===== ПЛАВНОЕ ТОРМОЖЕНИЕ =====
+// Последние 15% времени — плавное замедление до полной остановки
+const lastX = path[path.length - 1].x;
+const lastY = path[path.length - 1].y;
+const landFrames = totalFrames - flyFrames;
+
+// Точка остановки — случайное место в зоне победителя (не центр)
+const stopX = zoneLeft + zoneW * (0.25 + Math.random() * 0.5) - flyerSize / 2;
+const stopY = zoneTop + zoneH * (0.25 + Math.random() * 0.5) - flyerSize / 2;
+
+for (let i = 1; i <= landFrames; i++) {
+    const t = i / landFrames;
+    // ease-out: быстро в начале, плавно к концу (квадратичное затухание)
+    const ease = 1 - Math.pow(1 - t, 2.5);
+
+    // Небольшое «покачивание» в конце, чтобы остановка была живой
+    const wobble = Math.sin(t * Math.PI * 3) * (1 - t) * 6;
+
+    path.push({
+        x: lastX + (stopX - lastX) * ease + wobble,
+        y: lastY + (stopY - lastY) * ease + Math.cos(t * Math.PI * 3) * (1 - t) * 4
+    });
+}
+
+// Финальная точка — ровно stopX/stopY (без wobble)
+path[path.length - 1] = { x: stopX, y: stopY };
 
     battleFlyer.style.display = 'block';
     battleFlyer.style.left = `${path[0].x}px`;
