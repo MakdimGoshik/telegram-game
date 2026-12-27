@@ -1577,7 +1577,7 @@ function startBattleBallAnimation(state) {
     const targetY = zoneTop + zoneH / 2 - flyerSize / 2;
 
     // Длительность: сервер шлёт anim_left (≈10 сек). Если уже идёт — используем оставшееся.
-    const durationMs = Math.max(800, (state.anim_left || 10) * 1000);
+    const durationMs = Math.max(800, (state.anim_total || state.anim_left || 10) * 1000);
     const startTime = performance.now();
 
     // Старт из центра арены
