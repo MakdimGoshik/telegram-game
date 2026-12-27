@@ -1427,7 +1427,7 @@
         battleResultBanner.innerText = `⏳ Старт через ${Math.ceil(state.countdown_left)} сек.`;
     } else if (state.phase === 'animating') {
         battleResultBanner.innerText = `DBG win=${state.winner_id} left=${state.anim_left} frame=${battleAnimFrame ? 1 : 0}`;
-    }} else if (state.phase === 'finished') {
+    } else if (state.phase === 'finished') {
     // Анимация уже запущена в фазе animating.
     // Если она завершилась — просто подсветим зону победителя.
     if (!battleAnimFrame && state.winner_id) {
