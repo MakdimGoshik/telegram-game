@@ -1569,15 +1569,10 @@ function startBattleBallAnimation(state) {
     const targetX = zoneLeft + zoneW / 2 - flyerSize / 2;
     const targetY = zoneTop + zoneH / 2 - flyerSize / 2;
 
-    let durationMs;
-    if (state.anim_left > 0) {
-        durationMs = state.anim_left * 1000;
-    } else {
-        durationMs = 2000;
-    }
-    durationMs = Math.max(800, durationMs);
+    // Всегда летим 10 секунд от момента старта анимации
+    const durationMs = 10000;
     const startTime = performance.now();
-
+    
     let x = arenaW / 2 - flyerSize / 2;
     let y = arenaH / 2 - flyerSize / 2;
     let vx = (Math.random() < 0.5 ? -1 : 1) * (4 + Math.random() * 2);
