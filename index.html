@@ -1426,7 +1426,7 @@
     } else if (state.phase === 'countdown') {
         battleResultBanner.innerText = `⏳ Старт через ${Math.ceil(state.countdown_left)} сек.`;
     } else if (state.phase === 'animating') {
-        battleResultBanner.innerText = `DBG win=${state.winner_id} left=${state.anim_left} players=${state.players.length}`;
+        battleResultBanner.innerText = `DBG win=${state.winner_id} left=${state.anim_left} frame=${battleAnimFrame ? 1 : 0}`;
     } else if (state.phase === 'finished') {
         battleResultBanner.innerText = `🏆 Победитель: ${state.winner_name || '—'} (+${state.payout} ⭐)`;
         if (state.credited) loadBalance();
@@ -1505,9 +1505,9 @@
     }
 
     if (state.phase === 'animating') {
-    if (state.winner_id && !battleAnimFrame) {
-        battleAnimatedRound = state.round_id;
-        startBattleBallAnimation(state);
+        if (state.winner_id && !battleAnimFrame) {
+            battleAnimatedRound = state.round_id;
+            startBattleBallAnimation(state);
     }
 } else if (state.phase === 'waiting') {
     if (battleAnimFrame) { cancelAnimationFrame(battleAnimFrame); battleAnimFrame = null; }
@@ -1525,6 +1525,7 @@
 
 function startBattleBallAnimation(state) {
     if (battleAnimFrame) {
+        console.log('ANIM START', state.winner_id, state.anim_left);
         cancelAnimationFrame(battleAnimFrame);
         battleAnimFrame = null;
     }
