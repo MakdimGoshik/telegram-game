@@ -1598,7 +1598,7 @@ function startBattleBallAnimation(state) {
 
     function step(now) {
         const elapsed = now - startTime;
-        const progress = Math.min(1, elapsed / durationMs);
+        const progress = Math.max(0, Math.min(1, elapsed / durationMs));
         const frameIdx = Math.min(path.length - 1, Math.floor(progress * (path.length - 1)));
         battleResultBanner.innerText = `STEP p=${progress.toFixed(2)} x=${path[frameIdx]?.x?.toFixed(0)}`;
 
