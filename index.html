@@ -1576,32 +1576,21 @@ function startBattleBallAnimation(state) {
         path.push({ x, y });
     }
 
-   // ===== ПЛАВНОЕ ТОРМОЖЕНИЕ =====
-// Последние 15% времени — плавное замедление до полной остановки
-const lastX = path[path.length - 1].x;
-const lastY = path[path.length - 1].y;
+ // ===== ПЛАВНОЕ ТОРМОЖЕНИЕ БЕЗ ПРИТЯГИВАНИЯ =====
 const landFrames = totalFrames - flyFrames;
-
-// Точка остановки — случайное место в зоне победителя (не центр)
-const stopX = zoneLeft + zoneW * (0.25 + Math.random() * 0.5) - flyerSize / 2;
-const stopY = zoneTop + zoneH * (0.25 + Math.random() * 0.5) - flyerSize / 2;
-
 for (let i = 1; i <= landFrames; i++) {
     const t = i / landFrames;
-    // ease-out: быстро в начале, плавно к концу (квадратичное затухание)
-    const ease = 1 - Math.pow(1 - t, 2.5);
+    const speed = Math.pow(1 - t, 2);
+    x += vx * speed;
+    y += vy * speed;
 
-    // Небольшое «покачивание» в конце, чтобы остановка была живой
-    const wobble = Math.sin(t * Math.PI * 3) * (1 - t) * 6;
+    if (x <= 4) { x = 4; vx = Math.abs(vx); }
+    if (x >= maxX) { x = maxX; vx = -Math.abs(vx); }
+    if (y <= 4) { y = 4; vy = Math.abs(vy); }
+    if (y >= maxY) { y = maxY; vy = -Math.abs(vy); }
 
-    path.push({
-        x: lastX + (stopX - lastX) * ease + wobble,
-        y: lastY + (stopY - lastY) * ease + Math.cos(t * Math.PI * 3) * (1 - t) * 4
-    });
+    path.push({ x, y });
 }
-
-// Финальная точка — ровно stopX/stopY (без wobble)
-path[path.length - 1] = { x: stopX, y: stopY };
 
     battleFlyer.style.display = 'block';
     battleFlyer.style.left = `${path[0].x}px`;
@@ -1624,9 +1613,8 @@ path[path.length - 1] = { x: stopX, y: stopY };
             const pulse = 1 + Math.sin(now / 90) * 0.05;
             battleFlyer.style.transform = `rotate(${rot}deg) scale(${pulse})`;
         } else {
-            battleFlyer.style.left = `${targetX}px`;
-            battleFlyer.style.top = `${targetY}px`;
-            const scale = 1.1 + Math.sin(now / 130) * 0.04;
+            // Шарик остановился — остаётся на месте, слегка пульсирует
+            const scale = 1.0 + Math.sin(now / 130) * 0.04;
             battleFlyer.style.transform = `scale(${scale})`;
         }
 
