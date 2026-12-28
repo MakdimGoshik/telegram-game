@@ -1885,16 +1885,46 @@ fetch(`${BASE_URL}/battle/result`, {
      // ========== CASE ROULETTE ==========
 let caseOpening = false;
 let currentCaseType = 'daily';
+let cooldownInterval = null;
+
+const CASE_DROP = {
+    daily: [
+        { icon: '⭐', name: 'Stars на баланс', price: '1 ⭐', reward_type: 'stars', reward: 1 },
+        { icon: '⭐', name: 'Stars на баланс', price: '2 ⭐', reward_type: 'stars', reward: 2 },
+        { icon: '⭐', name: 'Stars на баланс', price: '3 ⭐', reward_type: 'stars', reward: 3 },
+        { icon: '🌹', name: 'Роза', price: '25 ⭐', reward_type: 'item', reward: 'rose' }
+    ],
+    farm: [
+        { icon: '⭐', name: 'Stars на баланс', price: '0 ⭐', reward_type: 'stars', reward: 0 },
+        { icon: '⭐', name: 'Stars на баланс', price: '2 ⭐', reward_type: 'stars', reward: 2 },
+        { icon: '⭐', name: 'Stars на баланс', price: '3 ⭐', reward_type: 'stars', reward: 3 }
+    ]
+};
+
+function renderDropGrid(type) {
+    const grid = document.getElementById('case-card-grid');
+    grid.innerHTML = '';
+    CASE_DROP[type].forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'case-drop-card';
+        card.innerHTML = `<div class="case-drop-icon">${item.icon}</div><div class="case-drop-name">${item.name}</div><div class="case-drop-price">${item.price}</div>`;
+        grid.appendChild(card);
+    });
+}
 
 function openDailyCase() {
     currentCaseType = 'daily';
     document.getElementById('menu-screen').style.display = 'none';
     document.getElementById('case-screen').style.display = 'flex';
-    document.getElementById('case-title-big').innerText = 'Ежедневный кейс';
-    document.getElementById('case-sub').innerText = 'Бесплатно — раз в 48 часов';
+    document.getElementById('case-title-big').innerText = 'Подарок дня';
+    document.getElementById('case-sub').innerText = 'Ежедневный кейс';
     document.getElementById('case-result').innerText = '';
     document.getElementById('case-open-btn').innerText = 'Открыть бесплатно';
+    document.getElementById('case-open-btn').disabled = false;
     document.getElementById('case-balance-display').innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
+    document.getElementById('case-cooldown-box').style.display = 'none';
+    if (cooldownInterval) { clearInterval(cooldownInterval); cooldownInterval = null; }
+    renderDropGrid('daily');
     buildCaseStrip('daily');
 }
 
@@ -1906,7 +1936,11 @@ function openFarmCase() {
     document.getElementById('case-sub').innerText = 'Стоимость: 1 ⭐';
     document.getElementById('case-result').innerText = '';
     document.getElementById('case-open-btn').innerText = 'Открыть за 1 ⭐';
+    document.getElementById('case-open-btn').disabled = false;
     document.getElementById('case-balance-display').innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
+    document.getElementById('case-cooldown-box').style.display = 'none';
+    if (cooldownInterval) { clearInterval(cooldownInterval); cooldownInterval = null; }
+    renderDropGrid('farm');
     buildCaseStrip('farm');
 }
 
@@ -1914,32 +1948,13 @@ function closeCase() {
     if (caseOpening) return;
     document.getElementById('case-screen').style.display = 'none';
     document.getElementById('menu-screen').style.display = 'block';
-}
-
-function getCaseItems(type) {
-    if (type === 'daily') {
-        return [
-            { icon: '⭐', label: '1 ⭐', reward: 1, rare: false },
-            { icon: '⭐', label: '1 ⭐', reward: 1, rare: false },
-            { icon: '⭐', label: '2 ⭐', reward: 2, rare: true },
-            { icon: '⭐', label: '1 ⭐', reward: 1, rare: false },
-            { icon: '⭐', label: '2 ⭐', reward: 2, rare: true },
-            { icon: '⭐', label: '1 ⭐', reward: 1, rare: false }
-        ];
-    }
-    return [
-        { icon: '💨', label: '0 ⭐', reward: 0, rare: false },
-        { icon: '⭐', label: '2 ⭐', reward: 2, rare: false },
-        { icon: '⭐', label: '3 ⭐', reward: 3, rare: true },
-        { icon: '💨', label: '0 ⭐', reward: 0, rare: false },
-        { icon: '⭐', label: '2 ⭐', reward: 2, rare: false }
-    ];
+    if (cooldownInterval) { clearInterval(cooldownInterval); cooldownInterval = null; }
 }
 
 function buildCaseStrip(type) {
-    const strip = document.getElementById('case-roulette-strip');
-    const items = getCaseItems(type);
-    const total = 40;
+    const strip = document.getElementById('case-big-strip');
+    const items = CASE_DROP[type];
+    const total = 60;
     strip.innerHTML = '';
     strip.style.transition = 'none';
     strip.style.transform = 'translateX(0)';
@@ -1947,9 +1962,8 @@ function buildCaseStrip(type) {
     for (let i = 0; i < total; i++) {
         const item = items[Math.floor(Math.random() * items.length)];
         const div = document.createElement('div');
-        div.className = 'case-item' + (item.rare ? ' rare' : '');
-        div.innerHTML = `<div class="case-item-icon">${item.icon}</div><div class="case-item-label">${item.label}</div>`;
-        div.dataset.reward = item.reward;
+        div.className = 'case-big-item';
+        div.innerHTML = `<div class="case-big-item-icon">${item.icon}</div><div class="case-big-item-label">${item.price}</div>`;
         strip.appendChild(div);
     }
 }
@@ -1980,33 +1994,35 @@ async function openCaseNow() {
 
         if (!data.success) {
             document.getElementById('case-result').innerText = data.message || 'Ошибка';
+            if (data.cooldown && data.seconds_left) startCooldownTimer(data.seconds_left);
             caseOpening = false;
             btn.disabled = false;
             btn.innerText = currentCaseType === 'daily' ? 'Открыть бесплатно' : 'Открыть за 1 ⭐';
             return;
         }
 
-        const strip = document.getElementById('case-roulette-strip');
-        const items = getCaseItems(currentCaseType);
-        const total = 40;
+        const strip = document.getElementById('case-big-strip');
+        const items = CASE_DROP[currentCaseType];
+        const total = 60;
         strip.innerHTML = '';
 
-        const winIndex = 32 + Math.floor(Math.random() * 4);
+        const winIndex = 50 + Math.floor(Math.random() * 5);
+        const winItem = items.find(it =>
+            it.reward_type === data.reward_type && String(it.reward) === String(data.reward)
+        ) || items[0];
+
         for (let i = 0; i < total; i++) {
-            const item = (i === winIndex)
-                ? items.find(it => it.reward === data.reward) || items[0]
-                : items[Math.floor(Math.random() * items.length)];
+            const item = (i === winIndex) ? winItem : items[Math.floor(Math.random() * items.length)];
             const div = document.createElement('div');
-            div.className = 'case-item' + (item.rare ? ' rare' : '');
-            div.innerHTML = `<div class="case-item-icon">${item.icon}</div><div class="case-item-label">${item.label}</div>`;
-            div.dataset.reward = item.reward;
+            div.className = 'case-big-item';
+            div.innerHTML = `<div class="case-big-item-icon">${item.icon}</div><div class="case-big-item-label">${item.price}</div>`;
             strip.appendChild(div);
         }
 
         setTimeout(() => {
-            const wrap = document.querySelector('.case-roulette-wrap');
+            const wrap = document.getElementById('case-big-roulette');
             const wrapRect = wrap.getBoundingClientRect();
-            const itemsEls = strip.querySelectorAll('.case-item');
+            const itemsEls = strip.querySelectorAll('.case-big-item');
             const winEl = itemsEls[winIndex];
             const winRect = winEl.getBoundingClientRect();
 
@@ -2014,7 +2030,7 @@ async function openCaseNow() {
             const winCenter = winRect.left + winRect.width / 2;
             const delta = winCenter - centerX;
 
-            strip.style.transition = 'transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99)';
+            strip.style.transition = 'transform 4.5s cubic-bezier(0.17, 0.67, 0.12, 0.99)';
             strip.style.transform = `translateX(${-delta}px)`;
 
             setTimeout(() => {
@@ -2022,7 +2038,8 @@ async function openCaseNow() {
                 caseOpening = false;
                 btn.disabled = false;
                 btn.innerText = 'Открыть ещё';
-            }, 4100);
+                if (currentCaseType === 'daily') startCooldownTimer(24 * 60 * 60);
+            }, 4600);
         }, 50);
 
     } catch (e) {
@@ -2031,6 +2048,30 @@ async function openCaseNow() {
         btn.disabled = false;
         btn.innerText = currentCaseType === 'daily' ? 'Открыть бесплатно' : 'Открыть за 1 ⭐';
     }
+}
+
+function startCooldownTimer(seconds) {
+    if (cooldownInterval) clearInterval(cooldownInterval);
+    const box = document.getElementById('case-cooldown-box');
+    const timer = document.getElementById('case-cooldown-timer');
+    box.style.display = 'block';
+    let left = seconds;
+    function tick() {
+        if (left <= 0) {
+            clearInterval(cooldownInterval);
+            cooldownInterval = null;
+            timer.innerText = 'Можно открыть!';
+            document.getElementById('case-open-btn').disabled = false;
+            return;
+        }
+        const h = Math.floor(left / 3600);
+        const m = Math.floor((left % 3600) / 60);
+        const s = left % 60;
+        timer.innerText = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        left--;
+    }
+    tick();
+    cooldownInterval = setInterval(tick, 1000);
 }
     </script>
 </body>
