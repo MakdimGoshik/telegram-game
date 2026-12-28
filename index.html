@@ -446,6 +446,11 @@
                 <div class="case-title">Фарм кейс</div>
                 <div class="case-subtitle">Стоимость: 1 ⭐</div>
             </div>
+            <div class="case-card" onclick="openNadyCase()">
+            <div class="case-icon">🧸</div>
+            <div class="case-title">Кейс Надымил</div>
+            <div class="case-subtitle">Стоимость: 29 ⭐</div>
+        </div>
         </div>
     </div>
 </div>
@@ -1906,7 +1911,7 @@ let currentCaseType = 'daily';
 let cooldownInterval = null;
 
 const CASE_DROP = {
-        daily: [
+    daily: [
         { icon: '⭐', name: 'Stars на баланс', price: '1 ⭐', reward_type: 'stars', reward: 1 },
         { icon: '⭐', name: 'Stars на баланс', price: '2 ⭐', reward_type: 'stars', reward: 2 },
         { icon: '💎', name: 'Алмаз', price: '100 ⭐', reward_type: 'item', reward: 'diamond' }
@@ -1915,6 +1920,14 @@ const CASE_DROP = {
         { icon: '⭐', name: 'Stars на баланс', price: '0 ⭐', reward_type: 'stars', reward: 0 },
         { icon: '⭐', name: 'Stars на баланс', price: '2 ⭐', reward_type: 'stars', reward: 2 },
         { icon: '⭐', name: 'Stars на баланс', price: '3 ⭐', reward_type: 'stars', reward: 3 }
+    ],
+    nady: [
+        { icon: '💎', name: 'Алмаз', price: '100 ⭐', reward_type: 'item', reward: 'diamond' },
+        { icon: '🚀', name: 'Ракета', price: '50 ⭐', reward_type: 'item', reward: 'rocket' },
+        { icon: '⭐', name: 'Stars на баланс', price: '10 ⭐', reward_type: 'stars', reward: 10 },
+        { icon: '🌹', name: 'Роза', price: '25 ⭐', reward_type: 'item', reward: 'rose' },
+        { icon: '🧸🪽', name: 'Мишка', price: '50 ⭐', reward_type: 'item', reward: 'wing_bear' },
+        { icon: '⭐', name: 'Stars на баланс', price: '4 ⭐', reward_type: 'stars', reward: 4 }
     ]
 };
 
