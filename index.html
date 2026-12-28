@@ -1576,22 +1576,26 @@ function startBattleBallAnimation(state) {
         path.push({ x, y });
     }
 
- // ===== ПЛАВНОЕ ТОРМОЖЕНИЕ БЕЗ ПРИТЯГИВАНИЯ =====
+  // ===== ПЛАВНОЕ ТОРМОЖЕНИЕ К ТОЧКЕ СЕРВЕРА =====
+const sx = (typeof state.stop_x === 'number') ? state.stop_x : 50;
+const sy = (typeof state.stop_y === 'number') ? state.stop_y : 50;
+
+const finalX = (sx / 100) * arenaW - flyerSize / 2;
+const finalY = (sy / 100) * arenaH - flyerSize / 2;
+
+const lastX = path[path.length - 1].x;
+const lastY = path[path.length - 1].y;
 const landFrames = totalFrames - flyFrames;
+
 for (let i = 1; i <= landFrames; i++) {
     const t = i / landFrames;
-    const speed = Math.pow(1 - t, 2);
-    x += vx * speed;
-    y += vy * speed;
-
-    if (x <= 4) { x = 4; vx = Math.abs(vx); }
-    if (x >= maxX) { x = maxX; vx = -Math.abs(vx); }
-    if (y <= 4) { y = 4; vy = Math.abs(vy); }
-    if (y >= maxY) { y = maxY; vy = -Math.abs(vy); }
-
-    path.push({ x, y });
+    const ease = 1 - Math.pow(1 - t, 3);
+    path.push({
+        x: lastX + (finalX - lastX) * ease,
+        y: lastY + (finalY - lastY) * ease
+    });
 }
-
+path[path.length - 1] = { x: finalX, y: finalY };
     battleFlyer.style.display = 'block';
     battleFlyer.style.left = `${path[0].x}px`;
     battleFlyer.style.top = `${path[0].y}px`;
@@ -1599,39 +1603,35 @@ for (let i = 1; i <= landFrames; i++) {
 
     let landed = false;
 
-    function step(now) {
-        const elapsed = now - startTime;
-        const progress = Math.max(0, Math.min(1, elapsed / durationMs));
-        const frameIdx = Math.min(path.length - 1, Math.floor(progress * (path.length - 1)));
-        battleResultBanner.innerText = `STEP p=${progress.toFixed(2)} x=${path[frameIdx]?.x?.toFixed(0)}`;
+   function step(now) {
+    const elapsed = now - startTime;
+    const progress = Math.max(0, Math.min(1, elapsed / durationMs));
+    const frameIdx = Math.min(path.length - 1, Math.floor(progress * (path.length - 1)));
 
-        if (!landed) {
-            const p = path[frameIdx];
-            battleFlyer.style.left = `${p.x}px`;
-            battleFlyer.style.top = `${p.y}px`;
-            const rot = (now / 14) % 360;
-            const pulse = 1 + Math.sin(now / 90) * 0.05;
-            battleFlyer.style.transform = `rotate(${rot}deg) scale(${pulse})`;
-        } else {
-            // Шарик остановился — остаётся на месте, слегка пульсирует
-            const scale = 1.0 + Math.sin(now / 130) * 0.04;
-            battleFlyer.style.transform = `scale(${scale})`;
-        }
-
-        if (progress < 1) {
-            battleAnimFrame = requestAnimationFrame(step);
-        } else if (!landed) {
-            landed = true;
-            winnerZone.classList.add('winner-zone');
-            const face = winnerZone.querySelector('.battle-face');
-            if (face) face.classList.add('shadow-fx');
-            battleAnimFrame = null;
-        }
+    if (!landed) {
+        const p = path[frameIdx];
+        battleFlyer.style.left = `${p.x}px`;
+        battleFlyer.style.top = `${p.y}px`;
+        const rot = (now / 14) % 360;
+        const pulse = 1 + Math.sin(now / 90) * 0.05;
+        battleFlyer.style.transform = `rotate(${rot}deg) scale(${pulse})`;
+    } else {
+        battleFlyer.style.left = `${finalX}px`;
+        battleFlyer.style.top = `${finalY}px`;
+        const scale = 1.1 + Math.sin(now / 130) * 0.04;
+        battleFlyer.style.transform = `scale(${scale})`;
     }
 
-    battleAnimFrame = requestAnimationFrame(step);
+    if (progress < 1) {
+        battleAnimFrame = requestAnimationFrame(step);
+    } else if (!landed) {
+        landed = true;
+        winnerZone.classList.add('winner-zone');
+        const face = winnerZone.querySelector('.battle-face');
+        if (face) face.classList.add('shadow-fx');
+        battleAnimFrame = null;
+    }
 }
-
 async function placeBattleBet() {
         if (battleBetBtn.disabled) return;
         const bet = parseInt(battleBetInput.value) || 1;
