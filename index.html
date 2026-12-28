@@ -1634,12 +1634,25 @@ for (let i = 1; i <= landFrames; i++) {
         if (face) face.classList.add('shadow-fx');
         battleAnimFrame = null;
         const finalPoint = path[path.length - 1];
-        const stopPercent = ((finalPoint.x + flyerSize / 2) / arenaW) * 100;
-        fetch(`${BASE_URL}/battle/result`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ user_id: userId, stop_x: stopPercent })
-        }).catch(() => {});
+const stopPercent = ((finalPoint.x + flyerSize / 2) / arenaW) * 100;
+
+// Определяем, в чьей зоне остановился шарик (по порядку игроков на фронте)
+let acc = 0;
+let winnerIdx = state.players.length - 1;
+for (let i = 0; i < state.players.length; i++) {
+    const pct = state.players[i].percent;
+    if (stopPercent <= acc + pct) {
+        winnerIdx = i;
+        break;
+    }
+    acc += pct;
+}
+
+fetch(`${BASE_URL}/battle/result`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ user_id: userId, stop_x: stopPercent, winner_idx: winnerIdx })
+}).catch(() => {});
     }
 }
     battleAnimFrame = requestAnimationFrame(step);
