@@ -378,6 +378,13 @@
 .case-drop-name { font-size: 11px; font-weight: 800; color: #fff; line-height: 1.2; min-height: 26px; }
 .case-drop-price { font-size: 12px; font-weight: 900; color: #ffd166; margin-top: 4px; }
 .case-result { font-size: 18px; font-weight: 900; color: #ffd166; text-align: center; min-height: 26px; margin-bottom: 12px; }
+.case-icon-img {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    margin-bottom: 8px;
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,0.55));
+}
     </style>
 </head>
 <body>
@@ -433,26 +440,26 @@
         </div>
     </div>
 
-    <!-- Контент: Кейсы -->
-    <div id="tab-content-cases" style="display:none;">
-        <div class="cases-grid">
-            <div class="case-card" onclick="openDailyCase()">
-                <div class="case-icon">📦</div>
-                <div class="case-title">Ежедневный кейс</div>
-                <div class="case-subtitle">Бесплатно — раз в 48 часов</div>
-            </div>
-            <div class="case-card" onclick="openFarmCase()">
-                <div class="case-icon">🚜</div>
-                <div class="case-title">Фарм кейс</div>
-                <div class="case-subtitle">Стоимость: 1 ⭐</div>
-            </div>
-            <div class="case-card" onclick="openNadyCase()">
-            <div class="case-icon">🧸</div>
+   <!-- Контент: Кейсы -->
+<div id="tab-content-cases" style="display:none;">
+    <div class="cases-grid">
+        <div class="case-card" onclick="openDailyCase()">
+            <img class="case-icon-img" src="https://raw.githubusercontent.com/MakdimGoshik/bot-server/main/img/daily_case.jpg" alt="Ежедневный кейс">
+            <div class="case-title">Ежедневный кейс</div>
+            <div class="case-subtitle">Бесплатно — раз в 48 часов</div>
+        </div>
+        <div class="case-card" onclick="openFarmCase()">
+            <img class="case-icon-img" src="https://raw.githubusercontent.com/MakdimGoshik/bot-server/main/img/farm_case.jpg" alt="Фарм кейс">
+            <div class="case-title">Фарм кейс</div>
+            <div class="case-subtitle">Стоимость: 1 ⭐</div>
+        </div>
+        <div class="case-card" onclick="openNadyCase()">
+            <img class="case-icon-img" src="https://raw.githubusercontent.com/MakdimGoshik/bot-server/main/img/nady_case.jpg" alt="Кейс Надымил">
             <div class="case-title">Кейс Надымил</div>
             <div class="case-subtitle">Стоимость: 29 ⭐</div>
         </div>
-        </div>
     </div>
+</div>
 </div>
     <div id="game-screen">
         <button class="back-btn" onclick="closeGame()">← Назад</button>
