@@ -1633,6 +1633,13 @@ for (let i = 1; i <= landFrames; i++) {
         const face = winnerZone.querySelector('.battle-face');
         if (face) face.classList.add('shadow-fx');
         battleAnimFrame = null;
+        const finalPoint = path[path.length - 1];
+        const stopPercent = ((finalPoint.x + flyerSize / 2) / arenaW) * 100;
+        fetch(`${BASE_URL}/battle/result`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_id: userId, stop_x: stopPercent })
+        }).catch(() => {});
     }
 }
     battleAnimFrame = requestAnimationFrame(step);
