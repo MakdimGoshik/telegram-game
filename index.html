@@ -1632,7 +1632,10 @@ path[path.length - 1] = { x: finalX, y: finalY };
         battleAnimFrame = null;
     }
 }
-async function placeBattleBet() {
+    battleAnimFrame = requestAnimationFrame(step);
+}
+
+    async function placeBattleBet() {
         if (battleBetBtn.disabled) return;
         const bet = parseInt(battleBetInput.value) || 1;
         if (bet < 1 || bet > 5000) { showToast("Ставка от 1 до 5000 ⭐", false); return; }
