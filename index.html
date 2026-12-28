@@ -2037,6 +2037,9 @@ async function openCaseNow() {
             strip.appendChild(div);
         }
 
+        strip.style.transition = 'none';
+        strip.style.transform = 'translateX(0)';
+
         setTimeout(() => {
             const wrap = document.getElementById('case-big-roulette');
             const wrapRect = wrap.getBoundingClientRect();
