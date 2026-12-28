@@ -266,17 +266,73 @@
         .battle-player-bet { font-size: 14px; font-weight: 900; color: #ffd166; }
         .battle-player-pct { font-size: 11px; color: #b8c0d8; font-weight: 700; }
         .battle-result-banner { font-size: 14px; font-weight: 900; color: #ffd166; text-align: center; min-height: 20px; margin-bottom: 8px; text-shadow: 0 0 10px rgba(252,163,17,0.6); }
+        /* ========== ВКЛАДКИ ========== */
+.menu-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    width: 100%;
+}
+.menu-tab {
+    flex: 1;
+    background: rgba(18,28,45,0.9);
+    color: #a9b4c2;
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 12px 0;
+    border-radius: 14px;
+    font-weight: 900;
+    font-size: 15px;
+    cursor: pointer;
+    font-family: 'Montserrat', sans-serif;
+    transition: .2s;
+    box-shadow: inset 0 -2px 0 rgba(0,0,0,0.3);
+}
+.menu-tab.active {
+    background: linear-gradient(135deg, #fca311, #fb8500);
+    color: #121e31;
+    border-color: #fca311;
+    box-shadow: 0 0 16px rgba(252,163,17,0.6), inset 0 -2px 0 rgba(0,0,0,0.25);
+}
+
+/* ========== КЕЙСЫ ========== */
+.cases-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+.case-card {
+    background: var(--card-bg);
+    border: 1.5px solid rgba(255,255,255,0.14);
+    border-radius: 20px;
+    padding: 20px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform .15s;
+    box-shadow: 0 10px 22px rgba(0,0,0,0.5);
+}
+.case-card:active { transform: scale(0.95); }
+.case-icon { font-size: 40px; margin-bottom: 8px; }
+.case-title { font-size: 15px; font-weight: 900; color: #fff; margin-bottom: 4px; }
+.case-subtitle { font-size: 11px; color: #a9b4c2; font-weight: 700; }
     </style>
 </head>
 <body>
     <div class="snow" id="snow-container"></div>
 
-    <div id="menu-screen">
-        <div class="header-bar">
-            <div class="logo">Top Winer</div>
-            <div class="balance-small" id="menu-balance">... ⭐</div>
-        </div>
-        <div class="section-title">Игры</div>
+  <div id="menu-screen">
+    <div class="header-bar">
+        <div class="logo">Top Winer</div>
+        <div class="balance-small" id="menu-balance">... ⭐</div>
+    </div>
+
+    <!-- Вкладки -->
+    <div class="menu-tabs">
+        <button class="menu-tab active" id="tab-games" onclick="switchTab('games')">🎮 Игры</button>
+        <button class="menu-tab" id="tab-cases" onclick="switchTab('cases')">🎁 Кейсы</button>
+    </div>
+
+    <!-- Контент: Игры -->
+    <div id="tab-content-games">
         <div class="game-grid">
 
             <div class="game-card" onclick="openGame()">
@@ -313,6 +369,22 @@
         </div>
     </div>
 
+    <!-- Контент: Кейсы -->
+    <div id="tab-content-cases" style="display:none;">
+        <div class="cases-grid">
+            <div class="case-card" onclick="openDailyCase()">
+                <div class="case-icon">📦</div>
+                <div class="case-title">Ежедневный кейс</div>
+                <div class="case-subtitle">Бесплатно — раз в 48 часов</div>
+            </div>
+            <div class="case-card" onclick="openFarmCase()">
+                <div class="case-icon">🚜</div>
+                <div class="case-title">Фарм кейс</div>
+                <div class="case-subtitle">Стоимость: 1 ⭐</div>
+            </div>
+        </div>
+    </div>
+</div>
     <div id="game-screen">
         <button class="back-btn" onclick="closeGame()">← Назад</button>
         <div class="balance-container" style="position: relative; top:0; right:0; margin-bottom: 15px;">
@@ -1717,6 +1789,27 @@ fetch(`${BASE_URL}/battle/result`, {
                 battleCancelBtn.disabled = false;
             }
         }
+        function switchTab(tab) {
+    const gamesTab = document.getElementById('tab-games');
+    const casesTab = document.getElementById('tab-cases');
+    const gamesContent = document.getElementById('tab-content-games');
+    const casesContent = document.getElementById('tab-content-cases');
+
+    if (tab === 'games') {
+        gamesTab.classList.add('active');
+        casesTab.classList.remove('active');
+        gamesContent.style.display = 'block';
+        casesContent.style.display = 'none';
+    } else {
+        casesTab.classList.add('active');
+        gamesTab.classList.remove('active');
+        gamesContent.style.display = 'none';
+        casesContent.style.display = 'block';
+    }
+}
+
+function openDailyCase() { tg.close(); }
+function openFarmCase() { tg.close(); }
     </script>
 </body>
 </html>
