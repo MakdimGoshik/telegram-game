@@ -2003,12 +2003,6 @@ async function openCaseNow() {
         });
         const data = await response.json();
 
-        if (data.balance !== undefined) {
-            currentBalance = data.balance;
-            document.getElementById('case-balance-display').innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
-            menuBalance.innerHTML = `${currentBalance} ⭐`;
-        }
-
         if (!data.success) {
             document.getElementById('case-result').innerText = data.message || 'Ошибка';
             if (data.cooldown && data.seconds_left) startCooldownTimer(data.seconds_left);
@@ -2053,13 +2047,28 @@ async function openCaseNow() {
             strip.style.transition = 'transform 4.5s cubic-bezier(0.17, 0.67, 0.12, 0.99)';
             strip.style.transform = `translateX(${-delta}px)`;
 
-            setTimeout(() => {
-                document.getElementById('case-result').innerText = data.message;
-                caseOpening = false;
-                btn.disabled = false;
-                btn.innerText = 'Открыть ещё';
-                if (currentCaseType === 'daily') startCooldownTimer(24 * 60 * 60);
-            }, 4600);
+           setTimeout(async () => {
+    try {
+        const claimResp = await fetch(`${BASE_URL}/cases/claim`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_id: userId })
+        });
+        const claimData = await claimResp.json();
+        if (claimData.balance !== undefined) {
+            currentBalance = claimData.balance;
+            document.getElementById('case-balance-display').innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
+            menuBalance.innerHTML = `${currentBalance} ⭐`;
+        }
+        document.getElementById('case-result').innerText = claimData.message || data.message;
+    } catch (e) {
+        document.getElementById('case-result').innerText = data.message;
+    }
+    caseOpening = false;
+    btn.disabled = false;
+    btn.innerText = 'Открыть ещё';
+    if (currentCaseType === 'daily') startCooldownTimer(24 * 60 * 60);
+}, 4600);
         }, 50);
 
     } catch (e) {
