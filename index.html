@@ -562,6 +562,28 @@
 
     <div class="toast" id="toast"></div>
 
+    <!-- ========== CASE SCREEN ========== -->
+<div id="case-screen" style="display:none; width:100%; max-width:420px; z-index:2; flex-direction:column; align-items:center; padding-bottom:30px;">
+    <button class="back-btn" onclick="closeCase()">← Назад</button>
+    <div class="balance-container" style="position: relative; top:0; right:0; margin-bottom: 10px;">
+        <span id="case-balance-display">... ⭐</span>
+    </div>
+
+    <div class="case-title-big" id="case-title-big">Ежедневный кейс</div>
+    <div class="case-sub" id="case-sub">Бесплатно — раз в 48 часов</div>
+
+    <div class="case-roulette-wrap">
+        <div class="case-roulette-arrow"></div>
+        <div class="case-roulette" id="case-roulette">
+            <div class="case-roulette-strip" id="case-roulette-strip"></div>
+        </div>
+    </div>
+
+    <div class="case-result" id="case-result"></div>
+
+    <button class="btn" id="case-open-btn" onclick="openCaseNow()">Открыть</button>
+</div>
+
     <script>
         // ========== СНЕГ ==========
         const snowContainer = document.getElementById('snow-container');
