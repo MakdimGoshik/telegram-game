@@ -2027,6 +2027,7 @@ async function openCaseNow() {
         const winItem = items.find(it =>
             it.reward_type === data.reward_type && String(it.reward) === String(data.reward)
         ) || items[0];
+        document.getElementById('case-result').innerText = `DBG winIdx=${winIndex} reward=${data.reward} card=${winItem.reward}`;
 
         for (let i = 0; i < total; i++) {
             const item = (i === winIndex) ? winItem : items[Math.floor(Math.random() * items.length)];
