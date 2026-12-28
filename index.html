@@ -617,23 +617,29 @@
     <!-- ========== CASE SCREEN ========== -->
 <div id="case-screen" style="display:none; width:100%; max-width:420px; z-index:2; flex-direction:column; align-items:center; padding-bottom:30px;">
     <button class="back-btn" onclick="closeCase()">← Назад</button>
-    <div class="balance-container" style="position: relative; top:0; right:0; margin-bottom: 10px;">
+    <div class="balance-container" style="position: relative; top:0; right:0; margin-bottom: 6px;">
         <span id="case-balance-display">... ⭐</span>
     </div>
 
     <div class="case-title-big" id="case-title-big">Ежедневный кейс</div>
-    <div class="case-sub" id="case-sub">Бесплатно — раз в 48 часов</div>
+    <div class="case-sub" id="case-sub">Бесплатно — раз в 24 часа</div>
 
-    <div class="case-roulette-wrap">
-        <div class="case-roulette-arrow"></div>
-        <div class="case-roulette" id="case-roulette">
-            <div class="case-roulette-strip" id="case-roulette-strip"></div>
-        </div>
+    <div class="case-big-roulette" id="case-big-roulette">
+        <div class="case-big-arrow-top"></div>
+        <div class="case-big-strip" id="case-big-strip"></div>
+        <div class="case-big-arrow-bottom"></div>
+    </div>
+
+    <div class="case-cooldown-box" id="case-cooldown-box" style="display:none;">
+        <div class="case-cooldown-label">Ежедневное открытие через</div>
+        <div class="case-cooldown-timer" id="case-cooldown-timer">00:00:00</div>
     </div>
 
     <div class="case-result" id="case-result"></div>
-
     <button class="btn" id="case-open-btn" onclick="openCaseNow()">Открыть</button>
+
+    <div class="case-drop-title">Что может выпасть</div>
+    <div class="case-card-grid" id="case-card-grid"></div>
 </div>
 
     <script>
