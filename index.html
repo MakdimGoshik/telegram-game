@@ -1973,6 +1973,22 @@ function openFarmCase() {
     renderDropGrid('farm');
     buildCaseStrip('farm');
 }
+        
+function openNadyCase() {
+    currentCaseType = 'nady';
+    document.getElementById('menu-screen').style.display = 'none';
+    document.getElementById('case-screen').style.display = 'flex';
+    document.getElementById('case-title-big').innerText = 'Кейс Надымил';
+    document.getElementById('case-sub').innerText = 'Стоимость: 29 ⭐';
+    document.getElementById('case-result').innerText = '';
+    document.getElementById('case-open-btn').innerText = 'Открыть за 29 ⭐';
+    document.getElementById('case-open-btn').disabled = false;
+    document.getElementById('case-balance-display').innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
+    document.getElementById('case-cooldown-box').style.display = 'none';
+    if (cooldownInterval) { clearInterval(cooldownInterval); cooldownInterval = null; }
+    renderDropGrid('nady');
+    buildCaseStrip('nady');
+}
 
 function closeCase() {
     if (caseOpening) return;
@@ -2006,7 +2022,10 @@ async function openCaseNow() {
     btn.innerText = 'Открываем...';
     document.getElementById('case-result').innerText = '';
 
-    const url = currentCaseType === 'daily' ? `${BASE_URL}/cases/daily` : `${BASE_URL}/cases/farm`;
+    let url;
+    if (currentCaseType === 'daily') url = `${BASE_URL}/cases/daily`;
+    else if (currentCaseType === 'farm') url = `${BASE_URL}/cases/farm`;
+    else url = `${BASE_URL}/cases/nady`;
 
     try {
         const response = await fetch(url, {
@@ -2021,7 +2040,7 @@ async function openCaseNow() {
             if (data.cooldown && data.seconds_left) startCooldownTimer(data.seconds_left);
             caseOpening = false;
             btn.disabled = false;
-            btn.innerText = currentCaseType === 'daily' ? 'Открыть бесплатно' : 'Открыть за 1 ⭐';
+            btn.innerText = currentCaseType === 'daily' ? 'Открыть бесплатно' : (currentCaseType === 'farm' ? 'Открыть за 1 ⭐' : 'Открыть за 29 ⭐');
             return;
         }
 
@@ -2088,7 +2107,7 @@ async function openCaseNow() {
         document.getElementById('case-result').innerText = 'Ошибка сервера';
         caseOpening = false;
         btn.disabled = false;
-        btn.innerText = currentCaseType === 'daily' ? 'Открыть бесплатно' : 'Открыть за 1 ⭐';
+        btn.innerText = currentCaseType === 'daily' ? 'Открыть бесплатно' : (currentCaseType === 'farm' ? 'Открыть за 1 ⭐' : 'Открыть за 29 ⭐');
     }
 }
 
