@@ -1682,7 +1682,7 @@
 
     // ===== АНИМАЦИЯ ШАРИКА =====
     if (state.phase === 'animating') {
-        if (state.winner_id && !battleAnimFrame) {
+        if (battleAnimatedRound !== state.round_id && !battleAnimFrame) {
             battleAnimatedRound = state.round_id;
             startBattleBallAnimation(state);
         }
@@ -1704,32 +1704,12 @@ function startBattleBallAnimation(state) {
         battleAnimFrame = null;
     }
 
-    if (!state.winner_id) return;
-
-    const winnerIdx = state.players.findIndex(p => p.user_id === state.winner_id);
-    if (winnerIdx === -1) return;
-
-    const zones = battleZonesEl.querySelectorAll('.battle-zone');
-    const winnerZone = zones[winnerIdx];
-    if (!winnerZone) return;
-
     const arenaW = battleArena.clientWidth;
     const arenaH = battleArena.clientHeight;
     const flyerSize = 34;
     const maxX = arenaW - flyerSize - 6;
     const maxY = arenaH - flyerSize - 6;
 
-    const zoneRect = winnerZone.getBoundingClientRect();
-    const arenaRect = battleArena.getBoundingClientRect();
-    const zoneLeft = zoneRect.left - arenaRect.left;
-    const zoneTop = zoneRect.top - arenaRect.top;
-    const zoneW = zoneRect.width;
-    const zoneH = zoneRect.height;
-
-    const targetX = zoneLeft + zoneW / 2 - flyerSize / 2;
-    const targetY = zoneTop + zoneH / 2 - flyerSize / 2;
-
-    // Всегда летим 10 секунд от момента старта анимации
     const durationMs = 10000;
     const startTime = performance.now();
 
@@ -1752,31 +1732,19 @@ function startBattleBallAnimation(state) {
         path.push({ x, y });
     }
 
-  // ===== ПЛАВНОЕ ТОРМОЖЕНИЕ К ТОЧКЕ СЕРВЕРА =====
-const sx = (typeof state.stop_x === 'number') ? state.stop_x : 50;
-const sy = (typeof state.stop_y === 'number') ? state.stop_y : 50;
+    const landFrames = totalFrames - flyFrames;
+    for (let i = 1; i <= landFrames; i++) {
+        const t = i / landFrames;
+        const speed = Math.pow(1 - t, 2);
+        x += vx * speed;
+        y += vy * speed;
+        if (x <= 4) { x = 4; vx = Math.abs(vx); }
+        if (x >= maxX) { x = maxX; vx = -Math.abs(vx); }
+        if (y <= 4) { y = 4; vy = Math.abs(vy); }
+        if (y >= maxY) { y = maxY; vy = -Math.abs(vy); }
+        path.push({ x, y });
+    }
 
-const finalX = (sx / 100) * arenaW - flyerSize / 2;
-const finalY = (sy / 100) * arenaH - flyerSize / 2;
-
-// ===== ПЛАВНОЕ ТОРМОЖЕНИЕ БЕЗ СМЕНЫ ТРАЕКТОРИИ =====
-const landFrames = totalFrames - flyFrames;
-for (let i = 1; i <= landFrames; i++) {
-    const t = i / landFrames;
-    // Скорость падает от 1 до 0 (квадратичное затухание)
-    const speed = Math.pow(1 - t, 2);
-
-    x += vx * speed;
-    y += vy * speed;
-
-    // Отскоки от стен — как в основном полёте
-    if (x <= 4) { x = 4; vx = Math.abs(vx); }
-    if (x >= maxX) { x = maxX; vx = -Math.abs(vx); }
-    if (y <= 4) { y = 4; vy = Math.abs(vy); }
-    if (y >= maxY) { y = maxY; vy = -Math.abs(vy); }
-
-    path.push({ x, y });
-}
     battleFlyer.style.display = 'block';
     battleFlyer.style.left = `${path[0].x}px`;
     battleFlyer.style.top = `${path[0].y}px`;
@@ -1784,56 +1752,50 @@ for (let i = 1; i <= landFrames; i++) {
 
     let landed = false;
 
-   function step(now) {
-    const elapsed = now - startTime;
-    const progress = Math.max(0, Math.min(1, elapsed / durationMs));
-    const frameIdx = Math.min(path.length - 1, Math.floor(progress * (path.length - 1)));
+    function step(now) {
+        const elapsed = now - startTime;
+        const progress = Math.max(0, Math.min(1, elapsed / durationMs));
+        const frameIdx = Math.min(path.length - 1, Math.floor(progress * (path.length - 1)));
 
-    if (!landed) {
-        const p = path[frameIdx];
-        battleFlyer.style.left = `${p.x}px`;
-        battleFlyer.style.top = `${p.y}px`;
-        const rot = (now / 14) % 360;
-        const pulse = 1 + Math.sin(now / 90) * 0.05;
-        battleFlyer.style.transform = `rotate(${rot}deg) scale(${pulse})`;
-    } else {
-        const scale = 1.0 + Math.sin(now / 130) * 0.04;
-        battleFlyer.style.transform = `scale(${scale})`;
+        if (!landed) {
+            const p = path[frameIdx];
+            battleFlyer.style.left = `${p.x}px`;
+            battleFlyer.style.top = `${p.y}px`;
+            const rot = (now / 14) % 360;
+            const pulse = 1 + Math.sin(now / 90) * 0.05;
+            battleFlyer.style.transform = `rotate(${rot}deg) scale(${pulse})`;
+        }
+
+        if (progress < 1) {
+            battleAnimFrame = requestAnimationFrame(step);
+        } else if (!landed) {
+            landed = true;
+            battleAnimFrame = null;
+
+            const finalPoint = path[path.length - 1];
+            const stopPercent = ((finalPoint.x + flyerSize / 2) / arenaW) * 100;
+
+            let acc = 0;
+            let winnerIdx = state.players.length - 1;
+            for (let i = 0; i < state.players.length; i++) {
+                const pct = state.players[i].percent;
+                if (stopPercent <= acc + pct) {
+                    winnerIdx = i;
+                    break;
+                }
+                acc += pct;
+            }
+
+            fetch(`${BASE_URL}/battle/result`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: userId, stop_x: stopPercent, winner_idx: winnerIdx })
+            }).catch(() => {});
+        }
     }
 
-    if (progress < 1) {
-        battleAnimFrame = requestAnimationFrame(step);
-    } else if (!landed) {
-        landed = true;
-        winnerZone.classList.add('winner-zone');
-        const face = winnerZone.querySelector('.battle-face');
-        if (face) face.classList.add('shadow-fx');
-        battleAnimFrame = null;
-        const finalPoint = path[path.length - 1];
-const stopPercent = ((finalPoint.x + flyerSize / 2) / arenaW) * 100;
-
-// Определяем, в чьей зоне остановился шарик (по порядку игроков на фронте)
-let acc = 0;
-let winnerIdx = state.players.length - 1;
-for (let i = 0; i < state.players.length; i++) {
-    const pct = state.players[i].percent;
-    if (stopPercent <= acc + pct) {
-        winnerIdx = i;
-        break;
-    }
-    acc += pct;
-}
-
-fetch(`${BASE_URL}/battle/result`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ user_id: userId, stop_x: stopPercent, winner_idx: winnerIdx })
-}).catch(() => {});
-    }
-}
     battleAnimFrame = requestAnimationFrame(step);
 }
-
     async function placeBattleBet() {
         if (battleBetBtn.disabled) return;
         const bet = parseInt(battleBetInput.value) || 1;
