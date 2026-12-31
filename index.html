@@ -1858,19 +1858,24 @@ function startBattleBallAnimation(state) {
         function switchTab(tab) {
     const gamesTab = document.getElementById('tab-games');
     const casesTab = document.getElementById('tab-cases');
+    const invTab = document.getElementById('tab-inventory');
     const gamesContent = document.getElementById('tab-content-games');
     const casesContent = document.getElementById('tab-content-cases');
+    const invContent = document.getElementById('tab-content-inventory');
+
+    [gamesTab, casesTab, invTab].forEach(t => { if (t) t.classList.remove('active'); });
+    [gamesContent, casesContent, invContent].forEach(c => { if (c) c.style.display = 'none'; });
 
     if (tab === 'games') {
         gamesTab.classList.add('active');
-        casesTab.classList.remove('active');
         gamesContent.style.display = 'block';
-        casesContent.style.display = 'none';
-    } else {
+    } else if (tab === 'cases') {
         casesTab.classList.add('active');
-        gamesTab.classList.remove('active');
-        gamesContent.style.display = 'none';
         casesContent.style.display = 'block';
+    } else if (tab === 'inventory') {
+        invTab.classList.add('active');
+        invContent.style.display = 'block';
+        loadInventory();
     }
 }
 
@@ -2102,6 +2107,69 @@ function startCooldownTimer(seconds) {
     }
     tick();
     cooldownInterval = setInterval(tick, 1000);
+}
+
+async function loadInventory() {
+    const list = document.getElementById('inventory-list');
+    list.innerHTML = '<div class="inv-empty">Загрузка...</div>';
+    try {
+        const resp = await fetch(`${BASE_URL}/inventory/${userId}`);
+        const data = await resp.json();
+        const items = data.items || [];
+
+        if (items.length === 0) {
+            list.innerHTML = '<div class="inv-empty">Инвентарь пуст 🎁<br>Открой кейсы, чтобы получить подарки!</div>';
+            return;
+        }
+
+        list.innerHTML = '';
+        items.forEach(it => {
+            const card = document.createElement('div');
+            card.className = 'inv-card';
+            card.innerHTML = `
+                <div class="inv-icon">${getItemIcon(it.item_id)}</div>
+                <div class="inv-name">${it.name}</div>
+                <div class="inv-qty">x${it.quantity}</div>
+                <button class="inv-sell" onclick="sellItem('${it.item_id}')">Продать за ${it.sell_price} ⭐</button>
+            `;
+            list.appendChild(card);
+        });
+    } catch (e) {
+        list.innerHTML = '<div class="inv-empty">Ошибка загрузки инвентаря</div>';
+    }
+}
+
+function getItemIcon(itemId) {
+    const icons = {
+        diamond: '💎', rose: '🌹', rocket: '🚀', bear: '🧸',
+        champagne: '🍾', ice_cream: '🍦', snoop_dog: '🐶',
+        hex_pot: '🍯', input_key: '🗝️', myth_mask: '🎭',
+        toy_bear: '🧸', swiss_watch: '⌚', diamond_ring: '💍',
+        durov_cap: '🧢', precious_peach: '🍑', kissed_frog: '🐸',
+        instant_ramen: '🍜', chill_flame: '🔥'
+    };
+    return icons[itemId] || '🎁';
+}
+
+async function sellItem(itemId) {
+    try {
+        const resp = await fetch(`${BASE_URL}/sell`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_id: userId, item_id: itemId })
+        });
+        const data = await resp.json();
+        if (data.success) {
+            currentBalance = data.balance;
+            menuBalance.innerHTML = `${currentBalance} ⭐`;
+            showToast(data.message, true);
+            loadInventory();
+        } else {
+            showToast(data.message || 'Ошибка', false);
+        }
+    } catch (e) {
+        showToast('Ошибка сервера', false);
+    }
 }
     </script>
 </body>
