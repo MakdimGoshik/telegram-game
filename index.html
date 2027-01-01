@@ -2236,6 +2236,7 @@ async function loadInventory() {
                 <div class="inv-sub">${it.item_id}</div>
                 <div class="inv-price">${it.price} ⭐</div>
                 <button class="inv-sell" onclick="sellItem('${it.item_id}')">Продать за ${it.sell_price} ⭐</button>
+                <button class="inv-withdraw" onclick="withdrawItem('${it.item_id}')">📤 Вывести</button>
             `;
             list.appendChild(card);
         });
@@ -2267,6 +2268,25 @@ async function sellItem(itemId) {
         if (data.success) {
             currentBalance = data.balance;
             menuBalance.innerHTML = `${currentBalance} ⭐`;
+            showToast(data.message, true);
+            loadInventory();
+        } else {
+            showToast(data.message || 'Ошибка', false);
+        }
+    } catch (e) {
+        showToast('Ошибка сервера', false);
+    }
+}
+
+async function withdrawItem(itemId) {
+    try {
+        const resp = await fetch(`${BASE_URL}/withdraw`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_id: userId, item_id: itemId })
+        });
+        const data = await resp.json();
+        if (data.success) {
             showToast(data.message, true);
             loadInventory();
         } else {
