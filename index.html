@@ -483,6 +483,28 @@
     font-size: 13px;
     padding: 30px 0;
 }
+/* ========== TOPUP ========== */
+.topup-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    width: 100%;
+    margin-bottom: 8px;
+}
+.topup-card {
+    background: linear-gradient(180deg, rgba(45, 58, 85, 0.95) 0%, rgba(22, 34, 53, 0.98) 100%);
+    border: 1.5px solid rgba(255, 215, 100, 0.25);
+    border-radius: 16px;
+    padding: 18px 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform .15s;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.55);
+}
+.topup-card:active { transform: scale(0.95); }
+.topup-icon { font-size: 34px; margin-bottom: 6px; }
+.topup-amount { font-size: 16px; font-weight: 900; color: #ffd166; }
+    
     </style>
 </head>
 <body>
@@ -499,6 +521,7 @@
         <button class="menu-tab active" id="tab-games" onclick="switchTab('games')">🎮 Игры</button>
         <button class="menu-tab" id="tab-cases" onclick="switchTab('cases')">🎁 Кейсы</button>
         <button class="menu-tab" id="tab-inventory" onclick="switchTab('inventory')">🎒 Инвентарь</button>
+        <button class="menu-tab" id="tab-topup" onclick="openTopup()">💳 Пополнить</button>
     </div>
 
     <!-- Контент: Игры -->
@@ -562,6 +585,24 @@
     <!-- Контент: Инвентарь -->
 <div id="tab-content-inventory" style="display:none;">
     <div id="inventory-list" class="inventory-list"></div>
+</div>
+<!-- Контент: Пополнение -->
+<div id="tab-content-topup" style="display:none;">
+    <div class="topup-grid">
+        <div class="topup-card" onclick="buyStars(10)">
+            <div class="topup-icon">⭐</div>
+            <div class="topup-amount">10 ⭐</div>
+        </div>
+        <div class="topup-card" onclick="buyStars(50)">
+            <div class="topup-icon">⭐</div>
+            <div class="topup-amount">50 ⭐</div>
+        </div>
+        <div class="topup-card" onclick="buyStars(100)">
+            <div class="topup-icon">⭐</div>
+            <div class="topup-amount">100 ⭐</div>
+        </div>
+    </div>
+    <div style="text-align:center;color:#a9b4c2;font-size:12px;margin-top:10px;">Выберите сумму для пополнения</div>
 </div>
 </div>
     <div id="game-screen">
@@ -2289,6 +2330,47 @@ async function withdrawItem(itemId) {
         if (data.success) {
             showToast(data.message, true);
             loadInventory();
+        } else {
+            showToast(data.message || 'Ошибка', false);
+        }
+    } catch (e) {
+        showToast('Ошибка сервера', false);
+    }
+}
+
+        function openTopup() {
+    document.getElementById('tab-games').classList.remove('active');
+    document.getElementById('tab-cases').classList.remove('active');
+    document.getElementById('tab-inventory').classList.remove('active');
+    document.getElementById('tab-topup').classList.add('active');
+
+    document.getElementById('tab-content-games').style.display = 'none';
+    document.getElementById('tab-content-cases').style.display = 'none';
+    document.getElementById('tab-content-inventory').style.display = 'none';
+    document.getElementById('tab-content-topup').style.display = 'block';
+}
+
+async function buyStars(amount) {
+    try {
+        const resp = await fetch(`${BASE_URL}/topup`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_id: userId, amount: amount })
+        });
+        const data = await resp.json();
+        if (data.success && data.invoice_url) {
+            if (tg.openInvoice) {
+                tg.openInvoice(data.invoice_url, (status) => {
+                    if (status === 'paid') {
+                        showToast('✅ Оплата прошла!', true);
+                        setTimeout(() => loadBalance(), 1000);
+                    } else if (status === 'failed') {
+                        showToast('❌ Оплата не прошла', false);
+                    }
+                });
+            } else {
+                tg.openLink(data.invoice_url);
+            }
         } else {
             showToast(data.message || 'Ошибка', false);
         }
