@@ -626,6 +626,11 @@
             <div class="case-title">Кейс Надымил</div>
             <div class="case-subtitle">Стоимость: 29 ⭐</div>
         </div>
+        <div class="case-card" onclick="openHypeCase()">
+            <img class="case-icon-img" src="https://raw.githubusercontent.com/MakdimGoshik/bot-server/main/img/hype_case.jpg" alt="Кейс Хайп">
+            <div class="case-title">Кейс Хайп</div>
+            <div class="case-subtitle">Стоимость: 49 ⭐</div>
+        </div>
     </div>
 </div>
     <!-- Контент: Инвентарь -->
@@ -2104,6 +2109,17 @@ const CASE_DROP = {
         { icon: '🌹', name: 'Роза', price: '25 ⭐', reward_type: 'item', reward: 'rose' },
         { icon: '🍾', name: 'Шампанское', price: '50 ⭐', reward_type: 'item', reward: 'champagne' },
         { icon: '⭐', name: 'Stars на баланс', price: '4 ⭐', reward_type: 'stars', reward: 4 }
+    ],
+    hype: [
+        { icon: '🚀', name: 'Ракета', price: '50 ⭐', reward_type: 'item', reward: 'rocket' },
+        { icon: '🍾', name: 'Шампанское', price: '50 ⭐', reward_type: 'item', reward: 'champagne' },
+        { icon: '⭐', name: 'Stars на баланс', price: '9 ⭐', reward_type: 'stars', reward: 9 },
+        { icon: '⭐', name: 'Stars на баланс', price: '29 ⭐', reward_type: 'stars', reward: 29 },
+        { icon: '💎', name: 'Алмаз', price: '100 ⭐', reward_type: 'item', reward: 'diamond' },
+        { icon: '🍜', name: 'Instant Ramen', price: '520 ⭐', reward_type: 'item', reward: 'instant_ramen' },
+        { icon: '🌹', name: 'Роза', price: '25 ⭐', reward_type: 'item', reward: 'rose' },
+        { icon: '🧸', name: 'Мишка', price: '15 ⭐', reward_type: 'item', reward: 'bear' },
+        { icon: '⭐', name: 'Stars на баланс', price: '48 ⭐', reward_type: 'stars', reward: 48 }
     ]
 };
 
@@ -2166,6 +2182,22 @@ function openNadyCase() {
     buildCaseStrip('nady');
 }
 
+function openHypeCase() {
+    currentCaseType = 'hype';
+    document.getElementById('menu-screen').style.display = 'none';
+    document.getElementById('case-screen').style.display = 'flex';
+    document.getElementById('case-title-big').innerText = 'Кейс Хайп';
+    document.getElementById('case-sub').innerText = 'Стоимость: 49 ⭐';
+    document.getElementById('case-result').innerText = '';
+    document.getElementById('case-open-btn').innerText = 'Открыть за 49 ⭐';
+    document.getElementById('case-open-btn').disabled = false;
+    document.getElementById('case-balance-display').innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
+    document.getElementById('case-cooldown-box').style.display = 'none';
+    if (cooldownInterval) { clearInterval(cooldownInterval); cooldownInterval = null; }
+    renderDropGrid('hype');
+    buildCaseStrip('hype');
+}
+
 function closeCase() {
     if (caseOpening) return;
     document.getElementById('case-screen').style.display = 'none';
@@ -2201,8 +2233,8 @@ async function openCaseNow() {
     let url;
     if (currentCaseType === 'daily') url = `${BASE_URL}/cases/daily`;
     else if (currentCaseType === 'farm') url = `${BASE_URL}/cases/farm`;
-    else url = `${BASE_URL}/cases/nady`;
-
+    else if (currentCaseType === 'nady') url = `${BASE_URL}/cases/nady`;
+    else url = `${BASE_URL}/cases/hype`;
     try {
         const response = await fetch(url, {
             method: 'POST',
@@ -2216,7 +2248,7 @@ async function openCaseNow() {
             if (data.cooldown && data.seconds_left) startCooldownTimer(data.seconds_left);
             caseOpening = false;
             btn.disabled = false;
-            btn.innerText = currentCaseType === 'daily' ? 'Открыть бесплатно' : (currentCaseType === 'farm' ? 'Открыть за 1 ⭐' : 'Открыть за 29 ⭐');
+            btn.innerText = currentCaseType === 'daily' ? 'Открыть бесплатно' : (currentCaseType === 'farm' ? 'Открыть за 1 ⭐' : (currentCaseType === 'nady' ? 'Открыть за 29 ⭐' : 'Открыть за 49 ⭐'));
             return;
         }
 
@@ -2283,7 +2315,7 @@ async function openCaseNow() {
         document.getElementById('case-result').innerText = 'Ошибка сервера';
         caseOpening = false;
         btn.disabled = false;
-        btn.innerText = currentCaseType === 'daily' ? 'Открыть бесплатно' : (currentCaseType === 'farm' ? 'Открыть за 1 ⭐' : 'Открыть за 29 ⭐');
+        btn.innerText = currentCaseType === 'daily' ? 'Открыть бесплатно' : (currentCaseType === 'farm' ? 'Открыть за 1 ⭐' : (currentCaseType === 'nady' ? 'Открыть за 29 ⭐' : 'Открыть за 49 ⭐'));
     }
 }
 
