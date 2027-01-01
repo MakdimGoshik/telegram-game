@@ -272,7 +272,6 @@
     gap: 6px;
     margin-bottom: 16px;
     width: 100%;
-    overflow: hidden;
 }
 .menu-tab {
     flex: 1 1 0;
@@ -280,18 +279,19 @@
     background: rgba(18,28,45,0.9);
     color: #a9b4c2;
     border: 1px solid rgba(255,255,255,0.12);
-    padding: 10px 2px;
+    padding: 8px 2px;
     border-radius: 14px;
     font-weight: 900;
-    font-size: 12px;
+    font-size: 10px;
+    line-height: 1.1;
     cursor: pointer;
     font-family: 'Montserrat', sans-serif;
     transition: .2s;
     box-shadow: inset 0 -2px 0 rgba(0,0,0,0.3);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
     text-align: center;
+    white-space: normal;
+    overflow: visible;
+    word-break: break-word;
 }
 .menu-tab.active {
     background: linear-gradient(135deg, #fca311, #fb8500);
