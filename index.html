@@ -521,7 +521,6 @@
         <button class="menu-tab active" id="tab-games" onclick="switchTab('games')">🎮 Игры</button>
         <button class="menu-tab" id="tab-cases" onclick="switchTab('cases')">🎁 Кейсы</button>
         <button class="menu-tab" id="tab-inventory" onclick="switchTab('inventory')">🎒 Инвентарь</button>
-        <button class="menu-tab" id="tab-topup" onclick="openTopup()">💳 Пополнить</button>
     </div>
 
     <!-- Контент: Игры -->
@@ -585,24 +584,6 @@
     <!-- Контент: Инвентарь -->
 <div id="tab-content-inventory" style="display:none;">
     <div id="inventory-list" class="inventory-list"></div>
-</div>
-<!-- Контент: Пополнение -->
-<div id="tab-content-topup" style="display:none;">
-    <div class="topup-grid">
-        <div class="topup-card" onclick="buyStars(10)">
-            <div class="topup-icon">⭐</div>
-            <div class="topup-amount">10 ⭐</div>
-        </div>
-        <div class="topup-card" onclick="buyStars(50)">
-            <div class="topup-icon">⭐</div>
-            <div class="topup-amount">50 ⭐</div>
-        </div>
-        <div class="topup-card" onclick="buyStars(100)">
-            <div class="topup-icon">⭐</div>
-            <div class="topup-amount">100 ⭐</div>
-        </div>
-    </div>
-    <div style="text-align:center;color:#a9b4c2;font-size:12px;margin-top:10px;">Выберите сумму для пополнения</div>
 </div>
 </div>
     <div id="game-screen">
