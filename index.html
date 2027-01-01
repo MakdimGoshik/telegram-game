@@ -504,6 +504,45 @@
 .topup-card:active { transform: scale(0.95); }
 .topup-icon { font-size: 34px; margin-bottom: 6px; }
 .topup-amount { font-size: 16px; font-weight: 900; color: #ffd166; }
+
+/* ========== MARKET ========== */
+.market-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    width: 100%;
+    padding: 8px 0;
+}
+.market-card {
+    background: linear-gradient(180deg, rgba(45, 58, 85, 0.95) 0%, rgba(22, 34, 53, 0.98) 100%);
+    border: 1.5px solid rgba(255, 215, 100, 0.25);
+    border-radius: 16px;
+    padding: 12px 8px;
+    text-align: center;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.55);
+}
+.market-icon { font-size: 34px; margin-bottom: 4px; }
+.market-name { font-size: 12px; font-weight: 900; color: #fff; margin-bottom: 2px; }
+.market-price { font-size: 13px; font-weight: 900; color: #ffd166; margin-bottom: 6px; }
+.market-buy {
+    width: 100%;
+    background: linear-gradient(135deg, #fca311, #fb8500);
+    color: #121e31;
+    border: none;
+    padding: 6px 0;
+    border-radius: 10px;
+    font-weight: 900;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: 'Montserrat', sans-serif;
+}
+.market-empty {
+    grid-column: span 2;
+    text-align: center;
+    color: #a9b4c2;
+    font-size: 13px;
+    padding: 30px 0;
+}
     
     </style>
 </head>
@@ -522,6 +561,7 @@
         <button class="menu-tab" id="tab-cases" onclick="switchTab('cases')">🎁 Кейсы</button>
         <button class="menu-tab" id="tab-inventory" onclick="switchTab('inventory')">🎒 Инвентарь</button>
         <button class="menu-tab" id="tab-topup" onclick="openTopup()">💳 Пополнить</button>
+        <button class="menu-tab" id="tab-market" onclick="switchTab('market')">🛒 Рынок</button>
     </div>
 
     <!-- Контент: Игры -->
@@ -604,6 +644,10 @@
         </div>
     </div>
     <div style="text-align:center;color:#a9b4c2;font-size:12px;margin-top:10px;">Выберите сумму для пополнения</div>
+</div>
+<!-- Контент: Рынок -->
+<div id="tab-content-market" style="display:none;">
+    <div id="market-list" class="market-list"></div>
 </div>
     <div id="game-screen">
         <button class="back-btn" onclick="closeGame()">← Назад</button>
@@ -2004,13 +2048,15 @@ function startBattleBallAnimation(state) {
     const casesTab = document.getElementById('tab-cases');
     const invTab = document.getElementById('tab-inventory');
     const topupTab = document.getElementById('tab-topup');
+    const marketTab = document.getElementById('tab-market');
     const gamesContent = document.getElementById('tab-content-games');
     const casesContent = document.getElementById('tab-content-cases');
     const invContent = document.getElementById('tab-content-inventory');
     const topupContent = document.getElementById('tab-content-topup');
+    const marketContent = document.getElementById('tab-content-market');
 
-    [gamesTab, casesTab, invTab, topupTab].forEach(t => { if (t) t.classList.remove('active'); });
-    [gamesContent, casesContent, invContent, topupContent].forEach(c => { if (c) c.style.display = 'none'; });
+    [gamesTab, casesTab, invTab, topupTab, marketTab].forEach(t => { if (t) t.classList.remove('active'); });
+    [gamesContent, casesContent, invContent, topupContent, marketContent].forEach(c => { if (c) c.style.display = 'none'; });
 
     if (tab === 'games') {
         gamesTab.classList.add('active');
@@ -2022,6 +2068,10 @@ function startBattleBallAnimation(state) {
         invTab.classList.add('active');
         invContent.style.display = 'block';
         loadInventory();
+    } else if (tab === 'market') {
+        marketTab.classList.add('active');
+        marketContent.style.display = 'block';
+        loadMarket();
     }
 }
 
@@ -2373,6 +2423,50 @@ async function buyStars(amount) {
             } else {
                 tg.openLink(data.invoice_url);
             }
+        } else {
+            showToast(data.message || 'Ошибка', false);
+        }
+    } catch (e) {
+        showToast('Ошибка сервера', false);
+    }
+}
+
+async function loadMarket() {
+    const list = document.getElementById('market-list');
+    list.innerHTML = '<div class="market-empty">Загрузка...</div>';
+    try {
+        const resp = await fetch(`${BASE_URL}/market`);
+        const data = await resp.json();
+        const items = data.items || [];
+        list.innerHTML = '';
+        items.forEach(it => {
+            const card = document.createElement('div');
+            card.className = 'market-card';
+            card.innerHTML = `
+                <div class="market-icon">${getItemIcon(it.item_id)}</div>
+                <div class="market-name">${it.name}</div>
+                <div class="market-price">${it.price} ⭐</div>
+                <button class="market-buy" onclick="buyMarket('${it.item_id}')">Купить</button>
+            `;
+            list.appendChild(card);
+        });
+    } catch (e) {
+        list.innerHTML = '<div class="market-empty">Ошибка загрузки</div>';
+    }
+}
+
+async function buyMarket(itemId) {
+    try {
+        const resp = await fetch(`${BASE_URL}/market/buy`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_id: userId, item_id: itemId })
+        });
+        const data = await resp.json();
+        if (data.success) {
+            currentBalance = data.balance;
+            menuBalance.innerHTML = `${currentBalance} ⭐`;
+            showToast(data.message, true);
         } else {
             showToast(data.message || 'Ошибка', false);
         }
