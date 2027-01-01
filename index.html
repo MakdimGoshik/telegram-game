@@ -2003,12 +2003,14 @@ function startBattleBallAnimation(state) {
     const gamesTab = document.getElementById('tab-games');
     const casesTab = document.getElementById('tab-cases');
     const invTab = document.getElementById('tab-inventory');
+    const topupTab = document.getElementById('tab-topup');
     const gamesContent = document.getElementById('tab-content-games');
     const casesContent = document.getElementById('tab-content-cases');
     const invContent = document.getElementById('tab-content-inventory');
+    const topupContent = document.getElementById('tab-content-topup');
 
-    [gamesTab, casesTab, invTab].forEach(t => { if (t) t.classList.remove('active'); });
-    [gamesContent, casesContent, invContent].forEach(c => { if (c) c.style.display = 'none'; });
+    [gamesTab, casesTab, invTab, topupTab].forEach(t => { if (t) t.classList.remove('active'); });
+    [gamesContent, casesContent, invContent, topupContent].forEach(c => { if (c) c.style.display = 'none'; });
 
     if (tab === 'games') {
         gamesTab.classList.add('active');
