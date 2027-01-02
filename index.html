@@ -1912,47 +1912,19 @@ function startBattleBallAnimation(state) {
     const arenaW = battleArena.clientWidth;
     const arenaH = battleArena.clientHeight;
     const flyerSize = 34;
-    const maxX = arenaW - flyerSize - 6;
     const maxY = arenaH - flyerSize - 6;
+
+    // Цель — центр зоны победителя (stop_x в процентах)
+    const targetX = (state.stop_x / 100) * arenaW - flyerSize / 2;
+    const startX = arenaW / 2 - flyerSize / 2;
+    const startY = arenaH / 2 - flyerSize / 2;
 
     const durationMs = 10000;
     const startTime = performance.now();
 
-    let x = arenaW / 2 - flyerSize / 2;
-    let y = arenaH / 2 - flyerSize / 2;
-    let vx = (Math.random() < 0.5 ? -1 : 1) * (4 + Math.random() * 2);
-    let vy = (Math.random() < 0.5 ? -1 : 1) * (3.5 + Math.random() * 2);
-
-    const totalFrames = Math.max(180, Math.round(durationMs / 16));
-    const flyFrames = Math.round(totalFrames * 0.85);
-    const path = [{ x, y }];
-
-    for (let i = 0; i < flyFrames; i++) {
-        x += vx;
-        y += vy;
-        if (x <= 4) { x = 4; vx = Math.abs(vx); }
-        if (x >= maxX) { x = maxX; vx = -Math.abs(vx); }
-        if (y <= 4) { y = 4; vy = Math.abs(vy); }
-        if (y >= maxY) { y = maxY; vy = -Math.abs(vy); }
-        path.push({ x, y });
-    }
-
-    const landFrames = totalFrames - flyFrames;
-    for (let i = 1; i <= landFrames; i++) {
-        const t = i / landFrames;
-        const speed = Math.pow(1 - t, 2);
-        x += vx * speed;
-        y += vy * speed;
-        if (x <= 4) { x = 4; vx = Math.abs(vx); }
-        if (x >= maxX) { x = maxX; vx = -Math.abs(vx); }
-        if (y <= 4) { y = 4; vy = Math.abs(vy); }
-        if (y >= maxY) { y = maxY; vy = -Math.abs(vy); }
-        path.push({ x, y });
-    }
-
     battleFlyer.style.display = 'block';
-    battleFlyer.style.left = `${path[0].x}px`;
-    battleFlyer.style.top = `${path[0].y}px`;
+    battleFlyer.style.left = `${startX}px`;
+    battleFlyer.style.top = `${startY}px`;
     battleFlyer.style.transform = 'scale(1)';
 
     let landed = false;
@@ -1960,12 +1932,13 @@ function startBattleBallAnimation(state) {
     function step(now) {
         const elapsed = now - startTime;
         const progress = Math.max(0, Math.min(1, elapsed / durationMs));
-        const frameIdx = Math.min(path.length - 1, Math.floor(progress * (path.length - 1)));
 
         if (!landed) {
-            const p = path[frameIdx];
-            battleFlyer.style.left = `${p.x}px`;
-            battleFlyer.style.top = `${p.y}px`;
+            const x = startX + (targetX - startX) * progress;
+            const arc = Math.sin(progress * Math.PI) * 60;
+            const y = startY - arc;
+            battleFlyer.style.left = `${x}px`;
+            battleFlyer.style.top = `${Math.max(4, Math.min(maxY, y))}px`;
             const rot = (now / 14) % 360;
             const pulse = 1 + Math.sin(now / 90) * 0.05;
             battleFlyer.style.transform = `rotate(${rot}deg) scale(${pulse})`;
@@ -1977,20 +1950,7 @@ function startBattleBallAnimation(state) {
             landed = true;
             battleAnimFrame = null;
 
-            const finalPoint = path[path.length - 1];
-            const stopPercent = ((finalPoint.x + flyerSize / 2) / arenaW) * 100;
-
-            let acc = 0;
-            let winnerIdx = state.players.length - 1;
-            for (let i = 0; i < state.players.length; i++) {
-                const pct = state.players[i].percent;
-                if (stopPercent <= acc + pct) {
-                    winnerIdx = i;
-                    break;
-                }
-                acc += pct;
-            }
-
+            const stopPercent = state.stop_x;
             apiFetch('/battle/result', {
                 method: 'POST',
                 body: JSON.stringify({ stop_x: stopPercent })
