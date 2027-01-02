@@ -885,10 +885,37 @@
         tg.expand();
         tg.setHeaderColor('#0b131f');
 
-        const userId = tg.initDataUnsafe?.user?.id || 5769567291;
-        const userName = tg.initDataUnsafe?.user?.first_name || tg.initDataUnsafe?.user?.username || ("Игрок " + String(userId).slice(-4));
-        const RENDER_URL = 'https://bot-server-1n3y.onrender.com/api/upgrade';
-        const BASE_URL = RENDER_URL.replace('/upgrade', '');
+        const userId = tg.initDataUnsafe?.user?.id;
+if (!userId) {
+    document.body.innerHTML = '<div style="padding:40px;text-align:center;color:#fff;font-family:sans-serif;">Откройте приложение через Telegram</div>';
+    throw new Error('No Telegram user');
+}
+const INIT_DATA = tg.initData || '';
+if (!INIT_DATA) {
+    document.body.innerHTML = '<div style="padding:40px;text-align:center;color:#fff;font-family:sans-serif;">Откройте приложение через Telegram</div>';
+    throw new Error('No initData');
+}
+const userName = tg.initDataUnsafe?.user?.first_name || tg.initDataUnsafe?.user?.username || ("Игрок " + String(userId).slice(-4));
+const RENDER_URL = 'https://bot-server-1n3y.onrender.com/api/upgrade';
+const BASE_URL = RENDER_URL.replace('/upgrade', '');
+
+async function apiFetch(path, options = {}) {
+    const opts = { ...options, headers: { ...(options.headers || {}) } };
+    if (opts.method === 'POST') {
+        opts.headers['Content-Type'] = 'application/json';
+        const body = JSON.parse(opts.body || '{}');
+        body.init_data = INIT_DATA;
+        delete body.user_id;
+        opts.body = JSON.stringify(body);
+    }
+    const url = new URL(BASE_URL + path);
+    if ((opts.method || 'GET') === 'GET') {
+        url.searchParams.set('init_data', INIT_DATA);
+    }
+    const resp = await fetch(url, opts);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    return resp.json();
+}
 
         // ========== ЭЛЕМЕНТЫ ==========
         const btn = document.getElementById('upgrade-btn');
@@ -1064,9 +1091,7 @@
             balanceDisplay.innerHTML = `... <span style="color: var(--gold);">⭐</span>`;
             menuBalance.innerHTML = `... ⭐`;
             try {
-                const response = await fetch(`${BASE_URL}/balance/${userId}`);
-                if (!response.ok) throw new Error("Ошибка");
-                const data = await response.json();
+                const data = await apiFetch('/balance');
                 currentBalance = data.balance !== undefined ? data.balance : 0;
                 balanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
                 menuBalance.innerHTML = `${currentBalance} ⭐`;
@@ -1081,8 +1106,7 @@
 
         async function loadOnline() {
             try {
-                const response = await fetch(`${BASE_URL}/online`);
-                const data = await response.json();
+                const data = await apiFetch('/online');
                 document.getElementById('online-count').innerText = `${data.online} играют`;
                 document.getElementById('crash-online-count').innerText = `${data.online} играют`;
                 document.getElementById('roulette-online-count').innerText = `${data.online} играют`;
@@ -1140,12 +1164,10 @@
             currentRotation += 1080;
             arrowContainer.style.transform = `rotate(${currentRotation}deg)`;
             try {
-                const response = await fetch(RENDER_URL, {
+                const data = await apiFetch('/upgrade', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user_id: userId, chance: chance, bet: bet, item_id: "upgrade", mode: "stars" })
+                    body: JSON.stringify({ chance: chance, bet: bet, item_id: "upgrade", mode: "stars" })
                 });
-                const data = await response.json();
                 if (data.balance !== undefined) {
                     currentBalance = data.balance;
                     balanceDisplay.innerHTML = `${data.balance} <span style="color: var(--gold);">⭐</span>`;
@@ -1210,12 +1232,10 @@
             const bet = parseInt(crashBetInput.value);
             if (bet > currentBalance) { showToast("Недостаточно звезд!", false); return; }
             try {
-                const response = await fetch(`${BASE_URL}/crash/start`, {
+                const data = await apiFetch('/crash/start', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user_id: userId, bet: bet })
+                    body: JSON.stringify({ bet: bet })
                 });
-                const data = await response.json();
                 if (data.success) {
                     currentBalance = data.balance;
                     crashBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
@@ -1237,8 +1257,7 @@
 
         async function pollCrash() {
             try {
-                const response = await fetch(`${BASE_URL}/crash/status`);
-                const data = await response.json();
+                const data = await apiFetch('/crash/status');
                 if (data.active) {
                     crashMultiplier.innerText = data.multiplier.toFixed(2) + 'x';
                     const currentBet = parseInt(crashBetInput.value) || 0;
@@ -1268,12 +1287,10 @@
 
         async function cashoutCrash() {
             try {
-                const response = await fetch(`${BASE_URL}/crash/cashout`, {
+                const data = await apiFetch('/crash/cashout', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user_id: userId })
+                    body: JSON.stringify({})
                 });
-                const data = await response.json();
                 if (data.success) {
                     showToast(data.message, true);
                     currentBalance = data.balance;
@@ -1357,13 +1374,10 @@
             debugInfo.innerText = "Запрос к серверу...";
 
             try {
-                const response = await fetch(`${BASE_URL}/roulette/spin`, {
+                const data = await apiFetch('/roulette/spin', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user_id: userId, bet: bet, sector: -1 })
+                    body: JSON.stringify({ bet: bet, sector: -1 })
                 });
-                const data = await response.json();
-
                 if (data.balance !== undefined) {
                     currentBalance = data.balance;
                     rouletteBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
@@ -1559,12 +1573,10 @@
             stepBetInput.disabled = true;
 
             try {
-                const response = await fetch(`${BASE_URL}/stepluck/start`, {
+                const data = await apiFetch('/stepluck/start', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user_id: userId, bet: bet, difficulty: stepDifficultyValue })
+                    body: JSON.stringify({ bet: bet, difficulty: stepDifficultyValue })
                 });
-                const data = await response.json();
                 if (!data.success) {
                     showToast(data.message || "Ошибка старта", false);
                     stepRunning = false;
@@ -1616,13 +1628,10 @@
             btnDoCashout.disabled = true;
 
             try {
-                const response = await fetch(`${BASE_URL}/stepluck/step`, {
+                const data = await apiFetch('/stepluck/step', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user_id: userId })
+                    body: JSON.stringify({})
                 });
-                const data = await response.json();
-
                 if (!data.success) {
                     showToast(data.message || "Ошибка шага", false);
                     btnDoStep.disabled = false;
@@ -1694,12 +1703,10 @@
             btnDoCashout.disabled = true;
 
             try {
-                const response = await fetch(`${BASE_URL}/stepluck/cashout`, {
+                const data = await apiFetch('/stepluck/cashout', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user_id: userId })
+                    body: JSON.stringify({})
                 });
-                const data = await response.json();
 
                 if (!data.success) {
                     showToast(data.message || "Ошибка", false);
@@ -1768,8 +1775,7 @@
         async function pollBattle() {
             if (!battleActiveScreen) return;
             try {
-                const response = await fetch(`${BASE_URL}/battle/status?user_id=${userId}`);
-                const state = await response.json();
+                const state = await apiFetch('/battle/status');
                 renderBattle(state);
             } catch (e) {}
         }
@@ -1985,10 +1991,9 @@ function startBattleBallAnimation(state) {
                 acc += pct;
             }
 
-            fetch(`${BASE_URL}/battle/result`, {
+            apiFetch('/battle/result', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ user_id: userId, stop_x: stopPercent, winner_idx: winnerIdx })
+                body: JSON.stringify({ stop_x: stopPercent })
             }).catch(() => {});
         }
     }
@@ -2003,12 +2008,10 @@ function startBattleBallAnimation(state) {
 
             battleBetBtn.disabled = true;
             try {
-                const response = await fetch(`${BASE_URL}/battle/bet`, {
+                const data = await apiFetch('/battle/bet', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user_id: userId, bet: bet, name: userName })
+                    body: JSON.stringify({ bet: bet, name: userName })
                 });
-                const data = await response.json();
                 if (data.balance !== undefined) {
                     currentBalance = data.balance;
                     battleBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
@@ -2033,12 +2036,10 @@ function startBattleBallAnimation(state) {
             if (battleCancelBtn.disabled) return;
             battleCancelBtn.disabled = true;
             try {
-                const response = await fetch(`${BASE_URL}/battle/cancel`, {
+                const data = await apiFetch('/battle/cancel', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user_id: userId })
+                    body: JSON.stringify({})
                 });
-                const data = await response.json();
                 if (data.balance !== undefined) {
                     currentBalance = data.balance;
                     battleBalanceDisplay.innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
@@ -2230,19 +2231,11 @@ async function openCaseNow() {
     btn.innerText = 'Открываем...';
     document.getElementById('case-result').innerText = '';
 
-    let url;
-    if (currentCaseType === 'daily') url = `${BASE_URL}/cases/daily`;
-    else if (currentCaseType === 'farm') url = `${BASE_URL}/cases/farm`;
-    else if (currentCaseType === 'nady') url = `${BASE_URL}/cases/nady`;
-    else url = `${BASE_URL}/cases/hype`;
     try {
-        const response = await fetch(url, {
+        const data = await apiFetch(`/cases/${currentCaseType}`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ user_id: userId })
+            body: JSON.stringify({})
         });
-        const data = await response.json();
-
         if (!data.success) {
             document.getElementById('case-result').innerText = data.message || 'Ошибка';
             if (data.cooldown && data.seconds_left) startCooldownTimer(data.seconds_left);
@@ -2289,12 +2282,10 @@ async function openCaseNow() {
 
            setTimeout(async () => {
     try {
-        const claimResp = await fetch(`${BASE_URL}/cases/claim`, {
+        const claimData = await apiFetch('/cases/claim', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ user_id: userId })
+            body: JSON.stringify({})
         });
-        const claimData = await claimResp.json();
         if (claimData.balance !== undefined) {
             currentBalance = claimData.balance;
             document.getElementById('case-balance-display').innerHTML = `${currentBalance} <span style="color: var(--gold);">⭐</span>`;
@@ -2347,8 +2338,7 @@ async function loadInventory() {
     const list = document.getElementById('inventory-list');
     list.innerHTML = '<div class="inv-empty">Загрузка...</div>';
     try {
-        const resp = await fetch(`${BASE_URL}/inventory/${userId}`);
-        const data = await resp.json();
+        const data = await apiFetch('/inventory');
         const items = data.items || [];
 
         if (items.length === 0) {
@@ -2390,12 +2380,10 @@ function getItemIcon(itemId) {
 
 async function sellItem(itemId) {
     try {
-        const resp = await fetch(`${BASE_URL}/sell`, {
+        const data = await apiFetch('/sell', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ user_id: userId, item_id: itemId })
+            body: JSON.stringify({ item_id: itemId })
         });
-        const data = await resp.json();
         if (data.success) {
             currentBalance = data.balance;
             menuBalance.innerHTML = `${currentBalance} ⭐`;
@@ -2411,12 +2399,10 @@ async function sellItem(itemId) {
 
 async function withdrawItem(itemId) {
     try {
-        const resp = await fetch(`${BASE_URL}/withdraw`, {
+        const data = await apiFetch('/withdraw', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ user_id: userId, item_id: itemId })
+            body: JSON.stringify({ item_id: itemId })
         });
-        const data = await resp.json();
         if (data.success) {
             showToast(data.message, true);
             loadInventory();
@@ -2442,12 +2428,10 @@ async function withdrawItem(itemId) {
 
 async function buyStars(amount) {
     try {
-        const resp = await fetch(`${BASE_URL}/topup`, {
+        const data = await apiFetch('/topup', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ user_id: userId, amount: amount })
+            body: JSON.stringify({ amount: amount })
         });
-        const data = await resp.json();
         if (data.success && data.invoice_url) {
             if (tg.openInvoice) {
                 tg.openInvoice(data.invoice_url, (status) => {
@@ -2473,8 +2457,7 @@ async function loadMarket() {
     const list = document.getElementById('market-list');
     list.innerHTML = '<div class="market-empty">Загрузка...</div>';
     try {
-        const resp = await fetch(`${BASE_URL}/market`);
-        const data = await resp.json();
+        const data = await apiFetch('/market');
         const items = data.items || [];
         list.innerHTML = '';
         items.forEach(it => {
@@ -2495,12 +2478,10 @@ async function loadMarket() {
 
 async function buyMarket(itemId) {
     try {
-        const resp = await fetch(`${BASE_URL}/market/buy`, {
+        const data = await apiFetch('/market/buy', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ user_id: userId, item_id: itemId })
+            body: JSON.stringify({ item_id: itemId })
         });
-        const data = await resp.json();
         if (data.success) {
             currentBalance = data.balance;
             menuBalance.innerHTML = `${currentBalance} ⭐`;
